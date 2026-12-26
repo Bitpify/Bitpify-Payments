@@ -1,4 +1,4 @@
-import { bip21 as coreBip21, satsToBtc as coreSatsToBtc } from '@opentill/core';
+import { bip21 as coreBip21, satsToBtc as coreSatsToBtc } from '@payments/core';
 import { describe, expect, it } from 'vitest';
 import { bip21Amount, buildBip21, satsToBtc } from '../src/shared/bip21';
 

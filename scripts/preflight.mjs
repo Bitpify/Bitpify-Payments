@@ -3,7 +3,7 @@
 //
 //   node scripts/preflight.mjs                        # checks apps/worker/wrangler.toml
 //   node scripts/preflight.mjs --config path/to.toml  # another config (e.g. a staging copy)
-//   node scripts/preflight.mjs --config staging.toml --queue opentill-staging-webhooks
+//   node scripts/preflight.mjs --config staging.toml --queue payments-staging-webhooks
 //   npm run preflight
 //
 // Checks:
@@ -25,7 +25,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const REQUIRED_QUEUE = 'opentill-webhooks';
+export const REQUIRED_QUEUE = 'payments-webhooks';
 
 /** What an optional secret turns on (printed with the reminder to set it). */
 const SECRET_NOTES = {
@@ -177,7 +177,7 @@ function walkStrings(value, path, out) {
 
 /**
  * @param {{ root: string, configPath?: string, queue?: string }} opts `root` is the repository root; `queue` is
- * the expected webhook queue name (default opentill-webhooks; its dead-letter queue is `<queue>-dlq`).
+ * the expected webhook queue name (default payments-webhooks; its dead-letter queue is `<queue>-dlq`).
  * @returns {{ errors: string[], warnings: string[], notes: string[] }}
  */
 export function checkRepo({ root, configPath, queue = REQUIRED_QUEUE }) {

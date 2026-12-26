@@ -13,7 +13,7 @@ export const TEST_ADDR = 'tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx';
 export const publicFile = (name: string): string => readFileSync(join(import.meta.dirname, '..', 'public', name), 'utf8');
 
 export function page(name: 'checkout.html' | 'dashboard.html' | 'shop.html' | 'pay.html', config: unknown, url = `https://pay.example.com/i/${INVOICE}`): JSDOM {
-  const html = publicFile(name).replace('__OPENTILL_CONFIG__', JSON.stringify(config).replace(/&/g, '&amp;').replace(/"/g, '&quot;'));
+  const html = publicFile(name).replace('__APP_CONFIG__', JSON.stringify(config).replace(/&/g, '&amp;').replace(/"/g, '&quot;'));
   return new JSDOM(html, { url, pretendToBeVisual: true });
 }
 

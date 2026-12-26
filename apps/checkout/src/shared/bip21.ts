@@ -1,4 +1,4 @@
-// BIP21 payment URI and BTC amounts. Mirrors @opentill/core's bip21()/satsToBtc() (the
+// BIP21 payment URI and BTC amounts. Mirrors @payments/core's bip21()/satsToBtc() (the
 // worker builds the same URI); test/bip21.test.ts checks both give identical output.
 // Kept here so the browser bundle does not pull in the core package's crypto dependencies.
 

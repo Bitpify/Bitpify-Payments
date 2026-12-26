@@ -7,8 +7,8 @@
 //   WALLET_ENC_KEY=<base64 of the 32-byte key, the same value as the Worker secret> \
 //   node scripts/provision.mjs --email owner@example.com --store-name "Corner Shop" \
 //     --wallet "wpkh([abcd1234/84h/0h/0h]xpub.../0/*)" \
-//     --webhook-url https://shop.example.com/hooks/opentill > provision.sql
-//   npx wrangler d1 execute opentill --remote --file provision.sql      # from apps/worker
+//     --webhook-url https://shop.example.com/hooks/payments > provision.sql
+//   npx wrangler d1 execute payments --remote --file provision.sql      # from apps/worker
 //
 // stdout is the SQL only (no secret in it: the API key is stored as its SHA-256, the wallet and webhook secret
 // encrypted, the invite link as its HMAC). stderr gets the API key, the webhook secret and the owner's invite
@@ -69,7 +69,7 @@ const EVENTS = ['InvoiceReceivedPayment', 'InvoiceProcessing', 'InvoiceSettled',
 let workerCode;
 const loadWorkerCode = () => (workerCode ??= bundleWorkerCode());
 async function bundleWorkerCode() {
-  const dir = await mkdtemp(join(tmpdir(), 'opentill-provision-'));
+  const dir = await mkdtemp(join(tmpdir(), 'payments-provision-'));
   try {
     const out = await build({
       stdin: {
@@ -164,7 +164,7 @@ export async function buildProvision(opts, env = process.env, now = Date.now()) 
 
   const userId = opts.userId ?? randomUUID();
   const storeId = opts.storeId ?? randomUUID();
-  const sql = [`-- Opentill provisioning, generated ${new Date(now).toISOString()}. Contains no secret in the clear.`];
+  const sql = [`-- Bitpify Payments provisioning, generated ${new Date(now).toISOString()}. Contains no secret in the clear.`];
   const secrets = {};
   const summary = accessOnly ? { userId } : { userId, storeId, network, maxInvoiceSats, requiredConfirmations, walletGapLimit };
 
@@ -326,7 +326,7 @@ async function main() {
     if (r.summary.walletId) {
       e.write('\nIMPORTANT: this wallet account must be dedicated to this store. Never use it for another store, on another deployment, on staging or in BTCPay: they would hand out the same addresses, and one payment could settle two invoices.\n');
     }
-    e.write('\nNext: review the SQL, then from apps/worker:\n  npx wrangler d1 execute opentill --remote --file provision.sql\n');
+    e.write('\nNext: review the SQL, then from apps/worker:\n  npx wrangler d1 execute payments --remote --file provision.sql\n');
     if (r.summary.walletId) e.write(`Compare the first address with the merchant's wallet before taking payments: ${r.summary.firstAddress}\n`);
     e.write('Set the wallet gap limit in the merchant wallet to at least the store value, then create a dust invoice end to end.\n');
   } catch (err) {

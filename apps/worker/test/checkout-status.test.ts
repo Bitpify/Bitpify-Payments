@@ -236,8 +236,8 @@ describe('hosted pages', () => {
     expect(res.headers.get('x-frame-options')).toBe('DENY');
     expect(res.headers.get('x-content-type-options')).toBe('nosniff');
     const html = await res.text();
-    expect(html).not.toContain('__OPENTILL_CONFIG__');
-    const meta = /<meta name="opentill-config" content="([^"]*)"/.exec(html)![1]!.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    expect(html).not.toContain('__APP_CONFIG__');
+    const meta = /<meta name="app-config" content="([^"]*)"/.exec(html)![1]!.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
     expect(JSON.parse(meta)).toEqual({ network: 'mainnet', turnstileSiteKey: 'site' });
     for (const secret of ['secret', 'WALLET_ENC_KEY', id]) expect(html).not.toContain(secret);
   });

@@ -23,7 +23,7 @@ export const slugFromPath = (path: string): string => /^\/shop\/([a-z0-9-]{3,40}
 
 export function readSiteKey(doc: Document): string {
   try {
-    const c = JSON.parse(doc.querySelector('meta[name="opentill-config"]')?.getAttribute('content') ?? '') as { turnstileSiteKey?: unknown };
+    const c = JSON.parse(doc.querySelector('meta[name="app-config"]')?.getAttribute('content') ?? '') as { turnstileSiteKey?: unknown };
     return isSiteKeyConfigured(c.turnstileSiteKey) ? c.turnstileSiteKey : '';
   } catch {
     return '';

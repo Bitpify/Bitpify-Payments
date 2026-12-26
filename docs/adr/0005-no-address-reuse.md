@@ -169,7 +169,7 @@ has confirmed funds on a released address would need its own design.
 read-only query that lists the stores at or past 50% of their limit, with the
 run, the abandoned count, the state (`above_50`, `above_80`, `at_limit`,
 `over_limit`) and the suggested limit. Run it after migration 0011 and whenever
-an alert fires: `wrangler d1 execute opentill --remote --file=reports/stores-near-gap-limit.sql`
+an alert fires: `wrangler d1 execute payments --remote --file=reports/stores-near-gap-limit.sql`
 (REV-25, REV-41).
 
 ## Addendum: per-store automatic reveal (opt-in)

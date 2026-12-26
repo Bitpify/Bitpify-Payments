@@ -14,7 +14,7 @@ if (!base?.startsWith('https://')) {
   process.exit(2);
 }
 
-const lines = [`Opentill weekly check, ${new Date().toISOString()}`];
+const lines = [`Bitpify Payments weekly check, ${new Date().toISOString()}`];
 let problems = 0;
 const record = (ok, what, detail = '') => {
   if (!ok) problems++;

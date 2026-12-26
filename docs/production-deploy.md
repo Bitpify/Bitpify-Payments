@@ -1,9 +1,9 @@
 # Production deploy
 
-Short runbook for the first mainnet worker, `opentill-prod`. The owner chose to skip the 48-hour signet rehearsal
+Short runbook for the first mainnet worker, `payments-prod`. The owner chose to skip the 48-hour signet rehearsal
 ([signet-rehearsal.md](signet-rehearsal.md)), so the safety net is small amounts and the kill switch, not a rehearsal.
 Background: [deployment.md](deployment.md) (sections 2, 3, 6, 7, 10, 11), [operations.md](operations.md),
-[launch-controls.md](launch-controls.md). **Never touch `opentill-signet` or `opentill-staging`**: new resources,
+[launch-controls.md](launch-controls.md). **Never touch `payments-signet` or `payments-staging`**: new resources,
 new secrets, new rate-limit counters (the script below uses 3xxx).
 
 Run everything in your own terminal, on a machine with open internet (`api.cloudflare.com`, mempool.space,
@@ -12,19 +12,19 @@ blockstream.info). Secrets are typed or generated there and never pasted into ch
 ## 1. Before anything else
 
 ```sh
-git clone https://github.com/opentill-dev/opentill && cd opentill   # or git pull on main
+git clone https://github.com/Bitpify/Bitpify-Payments && cd Bitpify-Payments   # or git pull on main
 npm ci && npm run typecheck && npm test
 node scripts/verify-checkpoint.mjs        # must end with every line ok; any FAIL is a no-go
 npx wrangler login                        # or set CLOUDFLARE_API_TOKEN (Workers, D1, KV, Queues: edit; zone read)
 ```
 
-## 2. Resources (all new, prefix `opentill-prod`)
+## 2. Resources (all new, prefix `payments-prod`)
 
 ```sh
-npx wrangler d1 create opentill-prod                 # note database_id
-npx wrangler kv namespace create RATES               # note id (name it opentill-prod-RATES if asked)
-npx wrangler queues create opentill-prod-webhooks
-npx wrangler queues create opentill-prod-webhooks-dlq
+npx wrangler d1 create payments-prod                 # note database_id
+npx wrangler kv namespace create RATES               # note id (name it payments-prod-RATES if asked)
+npx wrangler queues create payments-prod-webhooks
+npx wrangler queues create payments-prod-webhooks-dlq
 ```
 
 Turnstile: dashboard > Turnstile > add widget for hostname `pay.example.com` (change below if you pick another).
@@ -36,11 +36,11 @@ certificate on first deploy (the name must not already have a DNS record).
 
 ```sh
 node scripts/make-prod-config.mjs --host pay.example.com --d1-id <D1_ID> --kv-id <KV_ID> \
-  --turnstile-key <SITE_KEY> --source-url https://github.com/opentill-dev/opentill/tree/$(git rev-parse HEAD) --ceiling 100000
-npm run preflight -- --config apps/worker/wrangler.production.toml --queue opentill-prod-webhooks   # no errors
+  --turnstile-key <SITE_KEY> --source-url https://github.com/Bitpify/Bitpify-Payments/tree/$(git rev-parse HEAD) --ceiling 100000
+npm run preflight -- --config apps/worker/wrangler.production.toml --queue payments-prod-webhooks   # no errors
 ```
 
-This writes the git-ignored `apps/worker/wrangler.production.toml`: name `opentill-prod`, `workers_dev = false`,
+This writes the git-ignored `apps/worker/wrangler.production.toml`: name `payments-prod`, `workers_dev = false`,
 the custom domain route, `NETWORK = "mainnet"`, own queues and rate-limit ids, `SOURCE_URL`, and
 `MAX_INVOICE_SATS_CEILING` (100000 sats, about the most any invoice may be while testing). It keeps `MAINTENANCE = "0"`,
 72-hour cooldown and hold. Email is off (passkey sign-in only; wallet changes from the dashboard then answer 501).
@@ -91,4 +91,4 @@ expired, one late payment; compare every address with the wallet each time. Rais
 
 - Stop new invoices at once: set `MAINTENANCE = "1"` in `wrangler.production.toml`, `npx wrangler deploy -c wrangler.production.toml`. A dashboard-only change is overwritten by the next deploy. Do not leave it on while a wallet change is waiting.
 - Roll back a bad deploy: `npx wrangler rollback -c wrangler.production.toml` (verify the flags with `--help`).
-- Back up D1 before any change to a database holding data: `npx wrangler d1 export opentill-prod --remote --output backup.sql` (sensitive file).
+- Back up D1 before any change to a database holding data: `npx wrangler d1 export payments-prod --remote --output backup.sql` (sensitive file).

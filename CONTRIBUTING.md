@@ -17,9 +17,9 @@ Use **Node 22.12 or later** (`.nvmrc`, `engines`): the worker tests run D1 on
 npm install
 npm run typecheck                    # all workspaces
 npm test                             # all workspaces + scripts
-npm test -w @opentill/core           # pure TypeScript core
-npm test -w @opentill/worker         # Hono app + Durable Objects against node:sqlite
-npm test -w @opentill/checkout       # checkout and dashboard (unit + jsdom)
+npm test -w @payments/core           # pure TypeScript core
+npm test -w @payments/worker         # Hono app + Durable Objects against node:sqlite
+npm test -w @payments/checkout       # checkout and dashboard (unit + jsdom)
 npm run build                        # checkout assets, then a worker dry-run deploy
 npm run dev                          # wrangler dev for apps/worker
 ```
@@ -55,7 +55,7 @@ Repository layout and design principles: [docs/architecture.md](docs/architectur
 
 ## License
 
-Opentill is licensed [AGPL-3.0-only](LICENSE). This project does not use a Developer
+Bitpify Payments is licensed [AGPL-3.0-only](LICENSE). This project does not use a Developer
 Certificate of Origin: a pull request needs no `Signed-off-by` line.
 
 The code samples in the [integrator guide](docs/integrator-guide.md) are also
@@ -75,6 +75,6 @@ I have read the CLA Document and I hereby sign the CLA
 
 The comment has to match exactly. The workflow stores the signature in `signatures/cla.json` on the branch `cla-signatures`. To run the check again, comment `recheck`.
 
-These accounts are not asked to sign: `dependabot[bot]`, `github-actions[bot]`, `MrCryptHODL` and `1hodlclub`. `MrCryptHODL` and `1hodlclub` are both accounts of the maintainer. The repository belongs to the `opentill-dev` organization. If the maintainer uses another GitHub login, that login is added to the allowlist in [`.github/workflows/cla.yml`](.github/workflows/cla.yml).
+These accounts are not asked to sign: `dependabot[bot]`, `github-actions[bot]`, `MrCryptHODL` and `1hodlclub`. `MrCryptHODL` and `1hodlclub` are both accounts of the maintainer. The repository belongs to the `payments-dev` organization. If the maintainer uses another GitHub login, that login is added to the allowlist in [`.github/workflows/cla.yml`](.github/workflows/cla.yml).
 
 If you are contributing for an employer or another organization, read the entity section of [CLA.md](CLA.md) before you post the phrase. The signature comment stays the exact phrase above. Put the entity's legal name, and that you are allowed to bind it, in the pull request description.

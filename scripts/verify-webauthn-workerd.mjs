@@ -18,7 +18,7 @@ export default {
     const origin = 'https://pay.example.com';
     const rpID = 'pay.example.com';
     const auth = await SoftAuthenticator.create(origin);
-    const reg = await generateRegistrationOptions({ rpName: 'Opentill', rpID, userName: 'a@example.com', userID: new Uint8Array(16), attestationType: 'none',
+    const reg = await generateRegistrationOptions({ rpName: 'Bitpify Payments', rpID, userName: 'a@example.com', userID: new Uint8Array(16), attestationType: 'none',
       authenticatorSelection: { residentKey: 'required', userVerification: 'required' } });
     const r = await verifyRegistrationResponse({ response: await auth.register(reg), expectedChallenge: reg.challenge, expectedOrigin: origin, expectedRPID: rpID, requireUserVerification: true });
     const cred = r.registrationInfo.credential;

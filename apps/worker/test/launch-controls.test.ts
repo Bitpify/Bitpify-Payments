@@ -527,15 +527,15 @@ describe('REV-39: redeliveries are separate attempts; the delivery-time signatur
     expect(h.db.prepare('SELECT COUNT(*) AS n FROM webhook_redeliveries').get()).toEqual({ n: 0 });
   });
 
-  it('Opentill-Sig keeps its format and the event time; Opentill-Delivery-Sig signs the time of this send', async () => {
+  it('Webhook-Sig keeps its format and the event time; Webhook-Delivery-Sig signs the time of this send', async () => {
     const before = Math.floor(Date.now() / 1000);
     await run();
     const call = h.webhookCalls[0]!;
     const body = JSON.parse(call.body) as { deliveryId: string };
-    const sig = /^t=(\d+),v1=([0-9a-f]{64})$/.exec(call.headers.get('Opentill-Sig')!)!;
+    const sig = /^t=(\d+),v1=([0-9a-f]{64})$/.exec(call.headers.get('Webhook-Sig')!)!;
     expect(Number(sig[1])).toBe(1_700_000_000); // event time, as before
     expect(sig[2]).toBe(createHmac('sha256', 'whsec').update(`1700000000.${body.deliveryId}.${call.body}`).digest('hex'));
-    const dsig = /^t=(\d+),v1=([0-9a-f]{64})$/.exec(call.headers.get('Opentill-Delivery-Sig')!)!;
+    const dsig = /^t=(\d+),v1=([0-9a-f]{64})$/.exec(call.headers.get('Webhook-Delivery-Sig')!)!;
     expect(Number(dsig[1])).toBeGreaterThanOrEqual(before);
     expect(Number(dsig[1])).toBeLessThanOrEqual(Math.floor(Date.now() / 1000));
     expect(dsig[2]).toBe(createHmac('sha256', 'whsec').update(`${dsig[1]}.${body.deliveryId}.${call.body}`).digest('hex'));
@@ -551,7 +551,7 @@ describe('REV-39: redeliveries are separate attempts; the delivery-time signatur
     h.webhookCalls.length = 0;
     await redeliver(rows()[0]!.id);
     const call = h.webhookCalls[0]!;
-    expect(call.headers.get('Opentill-Sig')).toMatch(/^t=1700000000,/);
-    expect(call.headers.get('Opentill-Delivery-Sig')).toMatch(/^t=\d{10},v1=[0-9a-f]{64}$/);
+    expect(call.headers.get('Webhook-Sig')).toMatch(/^t=1700000000,/);
+    expect(call.headers.get('Webhook-Delivery-Sig')).toMatch(/^t=\d{10},v1=[0-9a-f]{64}$/);
   });
 });

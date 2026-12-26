@@ -4,7 +4,7 @@
  *
  * BTCPay signs the raw body: header `BTCPay-Sig: sha256=<hex HMAC-SHA256(
  * UTF8(secret), body)>` (BTCPay Greenfield API docs, webhooks). We send that
- * header unchanged for plugin compatibility, plus `Opentill-Sig` over
+ * header unchanged for plugin compatibility, plus `Webhook-Sig` over
  * `timestamp.deliveryId.body` so receivers can reject replays (WH-01).
  */
 import { hmac } from '@noble/hashes/hmac.js';
@@ -13,21 +13,21 @@ import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 import type { GreenfieldEventType } from './invoice-events';
 
 export const BTCPAY_SIG_HEADER = 'BTCPay-Sig';
-export const OPENTILL_SIG_HEADER = 'Opentill-Sig';
+export const WEBHOOK_SIG_HEADER = 'Webhook-Sig';
 /**
- * Same format as `Opentill-Sig`, but `t` is the time of this send, not of the event (REV-39). An event
- * retried an hour later keeps its event `t` in `Opentill-Sig`; apply a replay window to this header.
+ * Same format as `Webhook-Sig`, but `t` is the time of this send, not of the event (REV-39). An event
+ * retried an hour later keeps its event `t` in `Webhook-Sig`; apply a replay window to this header.
  */
-export const OPENTILL_DELIVERY_SIG_HEADER = 'Opentill-Delivery-Sig';
+export const WEBHOOK_DELIVERY_SIG_HEADER = 'Webhook-Delivery-Sig';
 /** Monotonic per-invoice sequence (the invoice state version) of the event. */
-export const OPENTILL_SEQUENCE_HEADER = 'Opentill-Sequence';
+export const WEBHOOK_SEQUENCE_HEADER = 'Webhook-Sequence';
 
 export function btcpaySignature(secret: string, body: string): string {
   return `sha256=${bytesToHex(hmac(sha256, utf8ToBytes(secret), utf8ToBytes(body)))}`;
 }
 
 /** `t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<deliveryId>.<body>")>`. */
-export function opentillSignature(secret: string, timestamp: number, deliveryId: string, body: string): string {
+export function webhookSignature(secret: string, timestamp: number, deliveryId: string, body: string): string {
   const mac = hmac(sha256, utf8ToBytes(secret), utf8ToBytes(`${timestamp}.${deliveryId}.${body}`));
   return `t=${timestamp},v1=${bytesToHex(mac)}`;
 }

@@ -7,7 +7,7 @@ import { HDKey } from '@scure/bip32';
 import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { concatBytes } from '@noble/hashes/utils.js';
 import { base64 } from '@scure/base';
-import { legacyMessageHash, webhookWants } from '@opentill/core';
+import { legacyMessageHash, webhookWants } from '@payments/core';
 import { ADDR0, ADDR1, addWebhook, createHarness, createInvoice, revealAddress, STORE, type Harness } from './harness';
 import { addUser, Browser, lastLinkToken, MINUTE, ownerWithPasskey, signInWithPasskey, stepUpWithPasskey } from './auth-helpers';
 import type { SoftAuthenticator } from './authenticator';

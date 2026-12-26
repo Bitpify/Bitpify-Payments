@@ -54,7 +54,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           path-to-signatures: signatures/cla.json
-          path-to-document: https://github.com/opentill-dev/opentill/blob/main/CLA.md
+          path-to-document: https://github.com/Bitpify/Bitpify-Payments/blob/main/CLA.md
           # Unprotected branch. The action creates signatures/cla.json.
           # Do not add that file by hand.
           branch: cla-signatures
@@ -63,8 +63,8 @@ jobs:
           # pull request that was not merged. Leave it off.
           lock-pullrequest-aftermerge: "false"
           custom-notsigned-prcomment: >-
-            Thank you for the contribution. Opentill asks that $you sign the
-            [Contributor License Agreement](https://github.com/opentill-dev/opentill/blob/main/CLA.md).
+            Thank you for the contribution. Bitpify Payments asks that $you sign the
+            [Contributor License Agreement](https://github.com/Bitpify/Bitpify-Payments/blob/main/CLA.md).
             That file is a DRAFT pending legal review and is not in force until
             the maintainers remove the notice at the top. When it is in force,
             sign by posting a pull request comment in the exact form below,

@@ -5,9 +5,9 @@ with esbuild (no framework); the output in `dist/` is served by the worker as
 static assets (`[assets]` in `apps/worker/wrangler.toml`).
 
 ```
-npm run build -w @opentill/checkout    # dist/: pages, /static scripts, styles, fonts, _headers
-npm test -w @opentill/checkout         # unit tests + jsdom page tests
-npm run typecheck -w @opentill/checkout
+npm run build -w @payments/checkout    # dist/: pages, /static scripts, styles, fonts, _headers
+npm test -w @payments/checkout         # unit tests + jsdom page tests
+npm run typecheck -w @payments/checkout
 node apps/checkout/scripts/screenshots.mjs   # real-browser run, writes docs/ui/*.png (needs Chrome)
 SHOTS=checkout-pay,dashboard-invoices node apps/checkout/scripts/screenshots.mjs   # only some
 ```
@@ -45,7 +45,7 @@ The worker serves the page there (`apps/worker/src/pages.ts`) with a strict CSP
 (no inline script or style; fonts from `'self'`; Turnstile is the only third
 party), `no-referrer` (the link is a capability), `no-store` and
 `X-Frame-Options: DENY`, and puts the network and the public Turnstile site key
-in `<meta name="opentill-config">`.
+in `<meta name="app-config">`.
 
 - Header, big amount (fiat, or BTC for a BTC/SATS invoice) with the sats and BTC
   line, and a countdown on the server's clock with the "price is locked" note.

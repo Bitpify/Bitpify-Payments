@@ -7,7 +7,7 @@ import { HDKey } from '@scure/bip32';
 import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { concatBytes } from '@noble/hashes/utils.js';
 import { base64 } from '@scure/base';
-import { legacyMessageHash } from '@opentill/core';
+import { legacyMessageHash } from '@payments/core';
 import { createHarness, STORE, type Harness } from './harness';
 import { addUser, agePasskeys, Browser, lastLinkToken, MINUTE, ownerWithPasskey, registerPasskey, signInByEmail, signInWithPasskey, stepUpWithPasskey } from './auth-helpers';
 import { authConfig, newFactorHoldHours } from '../src/auth/config';

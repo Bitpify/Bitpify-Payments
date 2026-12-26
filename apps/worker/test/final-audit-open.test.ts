@@ -101,11 +101,11 @@ describe('O-05: an invoice whose D1 row is gone (a restore to an older point)', 
 describe('O-14: AGPL source offer', () => {
   it('/source redirects to SOURCE_URL (https only) or the upstream repository, and both pages link to it', async () => {
     const loc = async () => (await h.request('/source', { redirect: 'manual' })).headers.get('Location');
-    expect(await loc()).toBe('https://github.com/opentill-dev/opentill');
+    expect(await loc()).toBe('https://github.com/Bitpify/Bitpify-Payments');
     h.env.SOURCE_URL = 'https://git.example/fork';
     expect(await loc()).toBe('https://git.example/fork');
     h.env.SOURCE_URL = 'javascript:alert(1)';
-    expect(await loc()).toBe('https://github.com/opentill-dev/opentill');
+    expect(await loc()).toBe('https://github.com/Bitpify/Bitpify-Payments');
     const { readFileSync } = await import('node:fs');
     for (const page of ['checkout.html', 'dashboard.html', 'shop.html', 'pay.html']) {
       expect(readFileSync(new URL(`../../checkout/public/${page}`, import.meta.url), 'utf8'), page).toContain('href="/source"');

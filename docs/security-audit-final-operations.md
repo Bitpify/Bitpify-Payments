@@ -1,4 +1,4 @@
-# Opentill final audit: deployment and operations
+# Bitpify Payments final audit: deployment and operations
 
 One of three parts; the combined verdict is in [security-audit-final.md](security-audit-final.md).
 
@@ -122,7 +122,7 @@ Needs, in addition to the above: O-01 to O-07 and O-09 fixed in code or runbook;
 ### FINAL-O-13. Integrator guide errors
 **Low. Confirmed** (M4).
 - `docs/integrator-guide.md:88` says there is no per-store cap; the default is 0.01 BTC and 0.02 BTC gets 422 `amount-too-large`, which the guide does not list.
-- `Opentill-Delivery-Sig` (the header to use for replay windows) is documented only in `docs/launch-controls.md:270-277`.
+- `Webhook-Delivery-Sig` (the header to use for replay windows) is documented only in `docs/launch-controls.md:270-277`.
 - The TypeScript and Python signature samples verify correctly.
 
 ### FINAL-O-14. Licences are compatible; notices are incomplete

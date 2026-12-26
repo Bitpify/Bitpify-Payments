@@ -1,11 +1,11 @@
-name = "opentill"
+name = "payments"
 main = "src/index.ts"
 compatibility_date = "2025-11-01"
 
 # Replace placeholder ids after creating the resources:
-#   wrangler d1 create opentill
+#   wrangler d1 create payments
 #   wrangler kv namespace create RATES
-#   wrangler queues create opentill-webhooks
+#   wrangler queues create payments-webhooks
 # Secret (never in this file): wrangler secret put WALLET_ENC_KEY
 #   (base64 of 32 random bytes, AES-256-GCM key for wallet configs)
 # Secret (never in this file): wrangler secret put TURNSTILE_SECRET
@@ -20,7 +20,7 @@ compatibility_date = "2025-11-01"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "opentill"
+database_name = "payments"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
@@ -36,18 +36,18 @@ id = "REPLACE_WITH_KV_NAMESPACE_ID"
 
 [[queues.producers]]
 binding = "WEBHOOKS"
-queue = "opentill-webhooks"
+queue = "payments-webhooks"
 
 # Webhook delivery (ADR 0009). Failed deliveries are retried with backoff
 # (msg.retry), never acked; max_retries must match MAX_DELIVERY_ATTEMPTS - 1
 # in src/webhook-consumer.ts. A message that exhausts its retries goes to the
-# dead-letter queue (create it first: wrangler queues create opentill-webhooks-dlq);
+# dead-letter queue (create it first: wrangler queues create payments-webhooks-dlq);
 # its delivery stays `failed` in D1 and can be redelivered via the API (REV-08).
 [[queues.consumers]]
-queue = "opentill-webhooks"
+queue = "payments-webhooks"
 max_batch_size = 10
 max_retries = 10
-dead_letter_queue = "opentill-webhooks-dlq"
+dead_letter_queue = "payments-webhooks-dlq"
 
 [[durable_objects.bindings]]
 name = "INVOICE"
@@ -215,7 +215,7 @@ namespace_id = "1013"
   period = 60
 
 # Hosted checkout and merchant dashboard (apps/checkout, built by `npm run build -w
-# @opentill/checkout` before the worker is deployed). Scripts and styles under /static/
+# @payments/checkout` before the worker is deployed). Scripts and styles under /static/
 # are served straight from the assets; the pages /i/:invoiceId and /dashboard are served
 # by the worker (src/pages.ts), which adds the CSP and the public config.
 [assets]
@@ -274,7 +274,7 @@ NEW_FACTOR_HOLD_HOURS = "72"
 # Owners may add stores from the dashboard (ADR 0018). "false": only the operator creates stores.
 # STORE_CREATION_ENABLED = "true"
 # Sender for the EMAIL binding, on a domain onboarded to Cloudflare Email Service:
-# EMAIL_FROM = "Opentill <no-reply@pay.example.com>"
+# EMAIL_FROM = "Bitpify Payments <no-reply@pay.example.com>"
 # Public Turnstile site key for browser forms (the secret is TURNSTILE_SECRET).
 # Replace with your widget's key. Cloudflare's test keys only work when
 # PUBLIC_BASE_URL is localhost (CODE-18).

@@ -44,7 +44,7 @@ describe('page config and url', () => {
     expect(readConfig(page('checkout.html', { network: 'mainnet', turnstileSiteKey: 'REPLACE_WITH_TURNSTILE_SITE_KEY' }).window.document)).toBeUndefined();
     expect(readConfig(page('checkout.html', { network: 'mainnet', turnstileSiteKey: '' }).window.document)).toBeUndefined();
     const raw = page('checkout.html', {});
-    raw.window.document.querySelector('meta[name="opentill-config"]')!.setAttribute('content', '__OPENTILL_CONFIG__');
+    raw.window.document.querySelector('meta[name="app-config"]')!.setAttribute('content', '__APP_CONFIG__');
     expect(readConfig(raw.window.document)).toBeUndefined();
   });
   it('takes only a UUID invoice id from /i/<id>', () => {
@@ -184,7 +184,7 @@ describe('New: lazy address behind the bot check', () => {
     await settle();
     await reveal();
     const again = setup();
-    again.deps.storage!.setItem(`opentill:revealed:${INVOICE}`, t.deps.storage!.getItem(`opentill:revealed:${INVOICE}`)!);
+    again.deps.storage!.setItem(`pay:revealed:${INVOICE}`, t.deps.storage!.getItem(`pay:revealed:${INVOICE}`)!);
     again.api.statusResults = [ok(baseStatus(again.clock, { addressAssigned: true }))];
     again.app.start();
     await settle();
@@ -194,7 +194,7 @@ describe('New: lazy address behind the bot check', () => {
 
   it('a stored address of the wrong network is dropped, not shown', async () => {
     const s = setup();
-    s.deps.storage!.setItem(`opentill:revealed:${INVOICE}`, JSON.stringify({ address: TEST_ADDR }));
+    s.deps.storage!.setItem(`pay:revealed:${INVOICE}`, JSON.stringify({ address: TEST_ADDR }));
     s.api.statusResults = [ok(baseStatus(s.clock))];
     s.app.start();
     await settle();
@@ -323,7 +323,7 @@ describe('wrong-network guard', () => {
     expect(t.visible('payment')).toBe(false);
     expect(t.text('error')).toMatch(/do not send any payment/i);
     expect(t.doc.body.innerHTML).not.toContain(TEST_ADDR);
-    expect(t.deps.storage!.getItem(`opentill:revealed:${INVOICE}`)).toBeNull();
+    expect(t.deps.storage!.getItem(`pay:revealed:${INVOICE}`)).toBeNull();
   });
   it('never shows a mainnet address on a testnet checkout', async () => {
     const s = setup({ network: 'testnet', turnstileSiteKey: 'k' });
@@ -752,8 +752,8 @@ describe('design details', () => {
     await settle();
     expect(t.text('header-title')).toBe('Bitcoin payment');
     expect(t.text('header-sub')).toBe(`Invoice ${INVOICE.slice(0, 8)}`);
-    expect(t.text('footer-note')).toBe('Non-custodial checkout by Opentill');
-    expect(t.doc.body.textContent!.split('Opentill').length - 1).toBe(1); // written once, by code, from i18n
+    expect(t.text('footer-note')).toBe('Non-custodial checkout by Bitpify Payments');
+    expect(t.doc.body.textContent!.split('Bitpify Payments').length - 1).toBe(1); // written once, by code, from i18n
   });
 
   it('a BTC-priced invoice shows the BTC amount as the headline and the sats line under it', async () => {

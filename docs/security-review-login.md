@@ -26,9 +26,9 @@ Fix these three before merging. LOGIN-02 is cheap and should go in with them.
 
 | Check | Result |
 |---|---|
-| `@opentill/core` | 290/290 pass |
-| `@opentill/checkout` | 223/223 pass |
-| `@opentill/worker` | 374/374 pass |
+| `@payments/core` | 290/290 pass |
+| `@payments/checkout` | 223/223 pass |
+| `@payments/worker` | 374/374 pass |
 | scripts (`node --test scripts/preflight.test.mjs`) | 25/25 pass |
 | `npm run typecheck` | pass |
 | `npm run build` | pass (wrangler dry run) |

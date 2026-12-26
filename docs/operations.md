@@ -1,7 +1,7 @@
 # Operations runbook
 
 Monitoring, incident response, backup and restore, and the kill switch for a
-running Opentill deployment. Deploying and going live is in
+running Bitpify Payments deployment. Deploying and going live is in
 [deployment.md](deployment.md). Facts here come from the code at `574de6e`;
 **(verify)** marks wrangler or Cloudflare behaviour written from memory, and
 "not determinable" marks what the repository does not settle.
@@ -172,14 +172,14 @@ Search for these strings. Severity is a suggestion.
 
 ### Queue, DLQ and backlog
 
-- **DLQ depth.** `opentill-webhooks-dlq` has no consumer. Any message in it is a delivery that exhausted 11 attempts. `/health/webhooks` covers this through D1 (see above, with its gaps). You can also alert on depth > 0 in the dashboard (Queues, Metrics) or via Cloudflare's metrics/GraphQL API (**not determinable from this repo**; there is no wrangler command for queue depth that I can vouch for). The D1 view of the same set:
+- **DLQ depth.** `payments-webhooks-dlq` has no consumer. Any message in it is a delivery that exhausted 11 attempts. `/health/webhooks` covers this through D1 (see above, with its gaps). You can also alert on depth > 0 in the dashboard (Queues, Metrics) or via Cloudflare's metrics/GraphQL API (**not determinable from this repo**; there is no wrangler command for queue depth that I can vouch for). The D1 view of the same set:
 
   ```sql
   SELECT webhook_id, COUNT(*) AS failed, MIN(created_at) AS oldest
     FROM webhook_deliveries WHERE status = 'failed' GROUP BY webhook_id;
   ```
 
-- **Main queue backlog.** Alert when `opentill-webhooks` backlog keeps growing (dashboard metric), or when the oldest message is older than about 15 minutes.
+- **Main queue backlog.** Alert when `payments-webhooks` backlog keeps growing (dashboard metric), or when the oldest message is older than about 15 minutes.
 - **Abandoned slots.** `abandoned` in `wallet-gap-limit` counts released addresses. They are never reissued and keep counting against the wallet gap limit until a payment at a higher index confirms. A steadily rising number is a store drifting toward lockout.
 - **Cron backlog.** The cron nudges at most 200 watched invoices per 5-minute tick (`RECONCILE_BATCH`), oldest check first. Alert when the number of stale watched invoices stays high or grows:
 
@@ -277,7 +277,7 @@ Lowering the limit takes effect immediately, so a leaked key with `canmodifystor
 
 ### Webhook receiver outage and redelivery
 
-Delivery is at-least-once with the retry schedule `min(3600, 10 * 2^(attempts-1))` seconds after each failed attempt, 11 attempts in total (queue `max_retries = 10`), so roughly 2 hours 25 minutes of retries plus request time (10 s timeout each). After that the delivery row is `failed` (kept with its payload, newest 500 per webhook), `webhook.failed` is logged and the queue message goes to `opentill-webhooks-dlq`.
+Delivery is at-least-once with the retry schedule `min(3600, 10 * 2^(attempts-1))` seconds after each failed attempt, 11 attempts in total (queue `max_retries = 10`), so roughly 2 hours 25 minutes of retries plus request time (10 s timeout each). After that the delivery row is `failed` (kept with its payload, newest 500 per webhook), `webhook.failed` is logged and the queue message goes to `payments-webhooks-dlq`.
 
 1. Confirm the receiver is back (`curl` it; it must return 2xx and verify both signatures).
 2. List what failed: `GET /api/v1/stores/$STORE/webhooks/<webhookId>/deliveries?status=failed&limit=100` (`canviewstoresettings`; newest first; `counts` per status).
@@ -293,7 +293,7 @@ Each store needs its own wallet account, never used by another store, another de
 BTCPay Server, now or earlier. This holds at provisioning, at first connect from the dashboard and for every wallet
 change. Systems that share an account key hand out the same addresses, so **one payment can settle two invoices**.
 The code cannot detect it: the history check sees addresses that were paid, not ones shown elsewhere and still
-unpaid (audit M-05). Tell merchants to create a new account for opentill and to use it for nothing else. If an
+unpaid (audit M-05). Tell merchants to create a new wallet account for this service and to use it for nothing else. If an
 account turns out to be shared, set `stores.disabled = 1`, move the store to a never-used account, and check each
 payment to the shared addresses against both systems' orders.
 
@@ -446,10 +446,10 @@ period: the service is paused for the minutes the swap takes. From `apps/worker`
 1. Set `MAINTENANCE="1"` and `WALLET_CHANGE_REQUESTS_ENABLED="false"`, deploy. Invoices, reveals and wallet changes stop;
    webhooks that fail in the window are retried by the queue.
 2. Make a new key (`openssl rand -base64 32`) and back it up offline **before** going on.
-3. `npx wrangler d1 execute opentill --remote --json --command "$(node ../../scripts/rotate-wallet-key.mjs --query)" > rows.json`
+3. `npx wrangler d1 execute payments --remote --json --command "$(node ../../scripts/rotate-wallet-key.mjs --query)" > rows.json`
 4. `OLD_WALLET_ENC_KEY=... NEW_WALLET_ENC_KEY=... node ../../scripts/rotate-wallet-key.mjs rows.json > rotate.sql`.
    It prints nothing if any row does not decrypt with the old key. Review the counts it reports.
-5. `npx wrangler d1 execute opentill --remote --file rotate.sql`, then at once
+5. `npx wrangler d1 execute payments --remote --file rotate.sql`, then at once
    `npx wrangler secret put WALLET_ENC_KEY` with the new key. Webhook deliveries that fail in this gap are retried
    by the queue (about 2.4 h of retries in all), so keep the gap to minutes.
 6. Export again as in step 3 (to `rows-after.json`) and run
@@ -499,7 +499,7 @@ What is where:
 **Export on a schedule** (from a CI job or an operator machine, not the Worker):
 
 ```sh
-npx wrangler d1 export opentill --remote --output backup-$(date -u +%Y%m%dT%H%M%SZ).sql
+npx wrangler d1 export payments --remote --output backup-$(date -u +%Y%m%dT%H%M%SZ).sql
 ```
 
 Treat the file as sensitive (encrypted wallet configs, key hashes, webhook secrets in ciphertext, invoice metadata). Encrypt it at rest and keep it away from the vault holding `WALLET_ENC_KEY`: together they decrypt everything.
@@ -507,8 +507,8 @@ Treat the file as sensitive (encrypted wallet configs, key hashes, webhook secre
 **Time Travel** gives point-in-time restore of the D1 database for a limited window **(verify the window for your plan)**:
 
 ```sh
-npx wrangler d1 time-travel info opentill
-npx wrangler d1 time-travel restore opentill --timestamp=<unix or RFC3339>   # or --bookmark=<id>; verify flags
+npx wrangler d1 time-travel info payments
+npx wrangler d1 time-travel restore payments --timestamp=<unix or RFC3339>   # or --bookmark=<id>; verify flags
 ```
 
 A restore overwrites the database: **note the bookmark that `restore` prints so you can undo it**.
@@ -543,7 +543,7 @@ wallet-change requests. Follow the steps in this order.
 5. **At once** (until then revived API keys work for everything `MAINTENANCE` does not stop), from `apps/worker`:
 
    ```sh
-   npx wrangler d1 execute opentill --remote --file ../../scripts/after-restore.sql
+   npx wrangler d1 execute payments --remote --file ../../scripts/after-restore.sql
    ```
 
    It cancels open wallet changes, revokes every session and API key, voids every email link and challenge, deletes
@@ -593,8 +593,8 @@ cancelled in D1 only: after another restore, run it again.
 **Restore from an export into a fresh database:**
 
 ```sh
-npx wrangler d1 create opentill-restored
-npx wrangler d1 execute opentill-restored --remote --file backup-<ts>.sql   # verify: large files may need splitting
+npx wrangler d1 create payments-restored
+npx wrangler d1 execute payments-restored --remote --file backup-<ts>.sql   # verify: large files may need splitting
 # put the new database_id in wrangler.toml (keep both switches from step 1), `npm run preflight`, then
 npx wrangler d1 migrations list DB --remote    # confirm all 0001..0018 are recorded (the export includes d1_migrations)
 npx wrangler d1 execute DB --remote --file ../../scripts/after-restore.sql   # step 5, before the Worker uses this database

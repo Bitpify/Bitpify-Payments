@@ -9,7 +9,7 @@ import { emailSender, ownerEmails, sendEmail } from './auth/email';
 import { logAlert } from './log';
 
 /**
- * Mails per store per 24 hours, counted per group: a leaked API key must not turn Opentill into a mail relay, and
+ * Mails per store per 24 hours, counted per group: a leaked API key must not turn Bitpify Payments into a mail relay, and
  * neither a busy day nor visitors who make public invoices and never pay may use up the "needs your attention" mails.
  */
 export const EMAIL_DAILY_CAP_PER_STORE = 200;

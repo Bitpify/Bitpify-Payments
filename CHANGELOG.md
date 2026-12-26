@@ -1,12 +1,18 @@
 # Changelog
 
-All notable changes to Opentill are recorded here. The format follows
+All notable changes to Bitpify Payments are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows
 [Semantic Versioning](https://semver.org/) from 1.0.0.
 
 Pull request numbers refer to the earlier private development repository, so they do not link to anything here.
 
 ## [Unreleased]
+
+### Changed
+- **The project is now called Bitpify Payments** (it was Opentill) and lives at `Bitpify/Bitpify-Payments`. The logo mark is unchanged, and the dashboard now shows it.
+- **Breaking for receivers that check the timestamped signature:** the webhook headers have neutral names. `Opentill-Sig` is `Webhook-Sig`, `Opentill-Delivery-Sig` is `Webhook-Delivery-Sig`, `Opentill-Sequence` is `Webhook-Sequence`, and the user agent is `Payments-Webhooks`. Formats and secrets are the same. `BTCPay-Sig` is unchanged, so BTCPay plugins and Bitpify shops need no change.
+- The example configuration names the Worker, database and queues `payments`. **An existing deployment must keep its own `name`, database and queue names**: a new Worker name starts an empty Worker without the open invoices.
+- API keys (`otk_`), sign-in sessions, passkeys and wallet fingerprints are unchanged. The theme and store choice remembered in the dashboard are asked for once more.
 
 ### Added
 - An owner can add another store from the dashboard (Settings, Add a store), up to 10 per account, after confirming with a passkey or recovery code. `STORE_CREATION_ENABLED = "false"` turns it off (ADR 0018). No migration.
@@ -26,7 +32,8 @@ Pull request numbers refer to the earlier private development repository, so the
 
 ## [1.0.0] - not yet tagged
 
-Tagged once one real mainnet payment has gone through to settled.
+The first real mainnet payment settled, with no manual step, in December 2026. Tagged once the chain and price
+sources cope with rate limits (see the roadmap in the README).
 
 ## [1.0.0-rc.1] - 2026-12-16
 
@@ -43,7 +50,7 @@ Cloudflare Workers, for **capped use** (see [Known limitations](#known-limitatio
 ### API and integrations
 - Greenfield-compatible subset: create, get, list, activate and mark invoices, payment methods, BTCPay permission names. Routes that need a hot wallet answer `501` by design.
 - Connection check routes (`api-keys/current`, store read), invoice list filter by `metadata.orderId`, and `checkout.redirectURL` for allowed sites (#43, #44, #46).
-- Signed webhooks (`BTCPay-Sig` and timestamped `Opentill-Sig`) through a per-invoice outbox with retries, delivery log and redelivery (ADR 0009; #10).
+- Signed webhooks (`BTCPay-Sig` and a second, timestamped signature) through a per-invoice outbox with retries, delivery log and redelivery (ADR 0009; #10).
 - Invoice approval: an owner can hold new invoices for a decision, with `InvoiceApproved` (ADR 0013).
 
 ### Merchant dashboard and checkout

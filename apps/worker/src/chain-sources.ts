@@ -14,7 +14,7 @@
 // check and an invoice poll for one address, many invoices needing the same tip), and repeated lookups inside the
 // TTL are answered from memory. Per-invoice address polling is unique per address, so it is NOT reduced by a
 // cache: at scale the answer is a self-hosted Esplora (docs/launch-controls.md, "Scale limits").
-import { EsploraClient, stripTrailingSlashes, type EsploraTx, type FetchLike, type MerkleProof } from '@opentill/core';
+import { EsploraClient, stripTrailingSlashes, type EsploraTx, type FetchLike, type MerkleProof } from '@payments/core';
 import type { Env } from './env';
 
 /** Time to live per operation, in ms. */

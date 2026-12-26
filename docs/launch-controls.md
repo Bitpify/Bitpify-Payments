@@ -1,6 +1,6 @@
 # Launch controls
 
-What an operator needs to run Opentill with real money: the kill switch, invoice
+What an operator needs to run Bitpify Payments with real money: the kill switch, invoice
 caps and tiered confirmations, provisioning, webhook rules, alerts and metrics,
 the cost limits on payment proofs, and the chain-data scale limits. It answers
 the open items REV-34 to REV-40 and REV-42 of
@@ -61,7 +61,7 @@ of the recognised on or off values; it cannot see a value edited in the dashboar
 #   MAINTENANCE = "1"
 npx wrangler deploy
 
-# Option 2: dashboard (Workers, opentill, Settings, Variables), edit MAINTENANCE and deploy the change.
+# Option 2: dashboard (Workers, payments, Settings, Variables), edit MAINTENANCE and deploy the change.
 #   A later `wrangler deploy` overwrites a dashboard-only value with wrangler.toml, so put it in the
 #   file too, or deploy with --keep-vars (verify).
 ```
@@ -81,9 +81,9 @@ is live **(verify the propagation time)**.
 ### Flip one store
 
 ```sh
-npx wrangler d1 execute opentill --remote --command "UPDATE stores SET disabled = 1 WHERE id = '<store>'"
+npx wrangler d1 execute payments --remote --command "UPDATE stores SET disabled = 1 WHERE id = '<store>'"
 # undo
-npx wrangler d1 execute opentill --remote --command "UPDATE stores SET disabled = 0 WHERE id = '<store>'"
+npx wrangler d1 execute payments --remote --command "UPDATE stores SET disabled = 0 WHERE id = '<store>'"
 ```
 
 Immediate (checked per request). It pauses one store: for a merchant under
@@ -187,8 +187,8 @@ export WALLET_ENC_KEY='<base64, the same value as the Worker secret>'   # enviro
 node scripts/provision.mjs \
   --email owner@example.com --store-name "Corner Shop" \
   --wallet "wpkh([abcd1234/84h/0h/0h]xpub.../0/*)" \
-  --webhook-url https://shop.example.com/hooks/opentill > provision.sql
-npx wrangler d1 execute opentill --remote --file provision.sql
+  --webhook-url https://shop.example.com/hooks/payments > provision.sql
+npx wrangler d1 execute payments --remote --file provision.sql
 ```
 
 - **stdout** is the SQL and contains no secret in the clear. **stderr** prints
@@ -277,25 +277,25 @@ Every delivery carries three headers over the same body:
 | Header | Format | `t` is |
 |---|---|---|
 | `BTCPay-Sig` | `sha256=<hex HMAC-SHA256(secret, body)>` | (no timestamp; BTCPay compatible) |
-| `Opentill-Sig` | `t=<unix s>,v1=<hex HMAC-SHA256(secret, "<t>.<deliveryId>.<body>")>` | the **event** time: when the invoice state change committed. Unchanged. |
-| `Opentill-Delivery-Sig` | same format | the time of **this send** |
+| `Webhook-Sig` | `t=<unix s>,v1=<hex HMAC-SHA256(secret, "<t>.<deliveryId>.<body>")>` | the **event** time: when the invoice state change committed. Unchanged. |
+| `Webhook-Delivery-Sig` | same format | the time of **this send** |
 
-`Opentill-Sig`'s `t` is fixed when the event happens, so on the third retry,
+`Webhook-Sig`'s `t` is fixed when the event happens, so on the third retry,
 an hour later, it is an hour old; a receiver that applied a replay window to it
-rejected every retry. **Apply the replay window to `Opentill-Delivery-Sig`**, not
-to `Opentill-Sig`:
+rejected every retry. **Apply the replay window to `Webhook-Delivery-Sig`**, not
+to `Webhook-Sig`:
 
-1. Verify `Opentill-Delivery-Sig` (recompute the HMAC over `t.deliveryId.body` with
+1. Verify `Webhook-Delivery-Sig` (recompute the HMAC over `t.deliveryId.body` with
    the same `t`, compare in constant time) or `BTCPay-Sig`.
 2. Reject if `abs(now - t) > 300` seconds. Keep receiver clocks on NTP.
 3. Deduplicate on `deliveryId`; a redelivery has a **new** `deliveryId` and
    `originalDeliveryId` set, so also deduplicate on `originalDeliveryId` plus the
    event.
-4. Apply only the highest `sequence` per invoice (`Opentill-Sequence`).
-5. Treat `Opentill-Sig` as the signature over the event time if you need to know
+4. Apply only the highest `sequence` per invoice (`Webhook-Sequence`).
+5. Treat `Webhook-Sig` as the signature over the event time if you need to know
    when the event happened, not as a freshness check.
 
-The `Opentill-Sig` format is unchanged, so existing verifiers still verify.
+The `Webhook-Sig` format is unchanged, so existing verifiers still verify.
 
 ## 6. Logs, metrics and alerts (REV-35)
 

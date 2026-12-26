@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createBase58check } from '@scure/base';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { HDKey } from '@scure/bip32';
-import { serializeWallet } from '@opentill/core';
+import { serializeWallet } from '@payments/core';
 import { resolveWalletInput } from '../src/wallet-onboarding';
 import { ADDR0, createHarness } from './harness';
 

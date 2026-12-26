@@ -3,17 +3,19 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo.svg">
-  <img alt="Opentill" src="docs/assets/logo.svg" width="260">
+  <img alt="Bitpify Payments" src="docs/assets/logo.svg" width="400">
 </picture>
 
 # Accept bitcoin. Nothing to host. Nothing to hold.
 
-Opentill is an open-source, non-custodial bitcoin payment processor that runs on
-Cloudflare Workers. Shoppers pay straight to your wallet. Opentill only watches.
+Bitpify Payments is an open-source, non-custodial bitcoin payment processor that runs on
+Cloudflare Workers. Shoppers pay straight to your wallet. Bitpify Payments only watches.
+Made for [Bitpify](https://github.com/Bitpify/Bitpify) shops, and for anything else that can
+use its [API](docs/integrator-guide.md).
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Status: 1.0 release candidate, capped use](https://img.shields.io/badge/status-1.0%20RC%20%C2%B7%20capped%20use-orange.svg)](#status)
-[![CI](https://github.com/opentill-dev/opentill/actions/workflows/ci.yml/badge.svg)](https://github.com/opentill-dev/opentill/actions/workflows/ci.yml)
+[![CI](https://github.com/Bitpify/Bitpify-Payments/actions/workflows/ci.yml/badge.svg)](https://github.com/Bitpify/Bitpify-Payments/actions/workflows/ci.yml)
 [![BTCPay Greenfield compatible](https://img.shields.io/badge/BTCPay%20Greenfield-compatible-0B6B5C.svg)](docs/integrator-guide.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -23,7 +25,7 @@ Cloudflare Workers. Shoppers pay straight to your wallet. Opentill only watches.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png">
-  <img alt="Opentill: the merchant dashboard on desktop and the hosted checkout on a phone" src="docs/assets/hero-light.png" width="900">
+  <img alt="Bitpify Payments: the merchant dashboard on desktop and the hosted checkout on a phone" src="docs/assets/hero-light.png" width="900">
 </picture>
 
 </div>
@@ -31,10 +33,11 @@ Cloudflare Workers. Shoppers pay straight to your wallet. Opentill only watches.
 <a id="status"></a>
 
 > [!WARNING]
-> **1.0 release candidate, for capped use. Not audited by a human.** The `v1.0.0` tag
-> follows the first real mainnet payment; from then on the API, the webhook format and
+> **1.0 release candidate, for capped use. Not audited by a human.** The first
+> real mainnet payment settled in December 2026. The `v1.0.0` tag follows once chain
+> and price sources cope with rate limits; from then on the API, the webhook format and
 > the database migrations change only in compatible ways. Neither the label nor the tag
-> means the money path is proven. Opentill has had a design review, four code audits, a
+> means the money path is proven. Bitpify Payments has had a design review, four code audits, a
 > login review and a [final audit](docs/security-audit-final.md), all done by AI
 > reviewers. The final audit's verdict was **not ready** for real money. Its blocker has
 > been fixed since, but some findings are only partly fixed, not all of its conditions
@@ -44,11 +47,11 @@ Cloudflare Workers. Shoppers pay straight to your wallet. Opentill only watches.
 > [what is still open](CHANGELOG.md#known-limitations) before you take real money,
 > and report what you find ([SECURITY.md](SECURITY.md)).
 
-## Why Opentill
+## Why Bitpify Payments
 
 Self-hosted processors such as BTCPay Server proved that merchants can take
 bitcoin without a middleman. The price is a server to run: a node or indexer, a
-database, updates, backups and, in many setups, a hot wallet. Opentill keeps the
+database, updates, backups and, in many setups, a hot wallet. Bitpify Payments keeps the
 non-custodial part and removes the server.
 
 - **Nothing to host.** One Cloudflare Worker with Durable Objects, D1, KV, Queues
@@ -56,7 +59,7 @@ non-custodial part and removes the server.
 - **Nothing to hold.** The service is watch-only. You connect an output
   descriptor or xpub, and private keys are refused. It has nothing it could spend.
 - **Money goes to you.** Each shopper pays a fresh address from your own wallet.
-  Funds never pass through Opentill, so there is no balance to sweep.
+  Funds never pass through Bitpify Payments, so there is no balance to sweep.
 - **Drop-in for integrators.** A subset of BTCPay's Greenfield API, with the same
   permission names and webhook format.
 
@@ -102,7 +105,7 @@ non-custodial part and removes the server.
 
 **API and integrations**
 - BTCPay Greenfield-compatible subset: create, get, list, activate and mark-status invoices, payment methods, BTCPay permission names
-- Signed webhooks: BTCPay-compatible events plus `InvoicePaymentReorged` and `InvoiceApproved`, `BTCPay-Sig` and a timestamped `Opentill-Sig`
+- Signed webhooks: BTCPay-compatible events plus `InvoicePaymentReorged` and `InvoiceApproved`, `BTCPay-Sig` and a timestamped `Webhook-Sig`
 - Per-store API keys with scoped permissions; the same invoice-create route also works from the dashboard session
 
 **Operations**
@@ -200,13 +203,13 @@ Audits and reviews: [design](docs/security-audit.md), code audits
 Node 22.12 or later is required.
 
 ```sh
-git clone https://github.com/opentill-dev/opentill.git
-cd opentill
+git clone https://github.com/Bitpify/Bitpify-Payments.git
+cd Bitpify-Payments
 npm install
 
 npm run typecheck      # all workspaces
 npm test               # every workspace's tests, then the script tests
-npm test -w @opentill/worker   # or one workspace (core, worker, checkout)
+npm test -w @payments/worker   # or one workspace (core, worker, checkout)
 npm run build          # checkout assets, then a worker dry-run deploy
 npm run dev            # wrangler dev for apps/worker
 ```
@@ -237,10 +240,10 @@ missing bindings. Keep the
 
 ## BTCPay Greenfield compatibility
 
-Opentill implements the parts of the Greenfield API that a payment plugin needs:
+Bitpify Payments implements the parts of the Greenfield API that a payment plugin needs:
 create, get, list and manage invoices, payment methods, and the same permission
 names (`btcpay.store.cancreateinvoice`, `canviewinvoices`, and so on). Webhooks
-use BTCPay's event names and body, with an added `Opentill-Sig`. Routes that
+use BTCPay's event names and body, with an added `Webhook-Sig`. Routes that
 would need a hot wallet (payouts, pull payments, wallet transactions) answer
 `501` by design.
 
@@ -259,7 +262,7 @@ codes are in the [integrator guide](docs/integrator-guide.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/roadmap-dark.svg">
-  <img alt="Opentill roadmap. Done: watch-only core, chain verification, Greenfield API, passkey login, launch controls, dashboard, shop page, payment links, emails. Now: mainnet payments on the operator's own store; the first real customer payment has been received, and settling one automatically is the gate for 1.0.0. Next: one merchant with a hard invoice cap. Later: raised limits and public onboarding, remaining audit findings, Lightning, Silent Payments, MCP server." src="docs/assets/roadmap-light.svg" width="900">
+  <img alt="Bitpify Payments roadmap. Done: watch-only core, chain verification, Greenfield API, passkey login, launch controls, dashboard, shop page, payment links, emails. Now: mainnet payments on the operator's own store; the first real customer payment has been received, and it settled with no manual step. Next: one merchant with a hard invoice cap. Later: raised limits and public onboarding, remaining audit findings, Lightning, Silent Payments, MCP server." src="docs/assets/roadmap-light.svg" width="900">
 </picture>
 
 <details>
@@ -280,7 +283,7 @@ codes are in the [integrator guide](docs/integrator-guide.md).
 **Now**
 - [ ] Stage 2: small mainnet payments on the operator's own store (live with manual invoice approval)
   - [x] First real customer payment received, straight into the store's own wallet (December 2026)
-  - [ ] One real payment through to settled, with no manual step (the gate for tagging 1.0.0)
+  - [x] One real payment through to settled, with no manual step (December 2026)
   - [ ] Chain and price sources that keep working when a public server limits requests
 
 **Done, with a note**
@@ -313,7 +316,7 @@ reporting, not public issues. Scope and safe harbour: [SECURITY.md](SECURITY.md)
 
 ## License
 
-Opentill is free software under the [GNU Affero General Public License](LICENSE),
+Bitpify Payments is free software under the [GNU Affero General Public License](LICENSE),
 version 3 only. If you run a modified version as a network service, you must offer
 its source to its users. It comes without any warranty. Third-party notices,
 including fonts under the SIL OFL 1.1, are in [NOTICE](NOTICE).
@@ -322,7 +325,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 ## Trademarks
 
-"Opentill" and the Opentill logo are trademarks of MrCryptHODL. The licence grants
+"Bitpify Payments" and the Bitpify Payments logo are trademarks of MrCryptHODL. The licence grants
 no right to use them. See [TRADEMARKS.md](TRADEMARKS.md) (draft).
 
 ## Acknowledgements

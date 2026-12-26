@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newInvoice, toGreenfield, transition, type InvoiceState } from '@opentill/core';
+import { newInvoice, toGreenfield, transition, type InvoiceState } from '@payments/core';
 import { decimalsFor, pressKey, saleStatus } from '../src/dashboard/pos';
 
 const type = (keys: string, d = 2) => [...keys].reduce((a, k) => pressKey(a, k === '<' ? 'back' : k, d), '');

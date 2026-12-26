@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { createBase58check } from '@scure/base';
 import { sha256 } from '@noble/hashes/sha2.js';
-import { parseWallet, serializeWallet, type EsploraTx } from '@opentill/core';
+import { parseWallet, serializeWallet, type EsploraTx } from '@payments/core';
 import { AddressAllocatorObject } from '../src/address-allocator-object';
 import { app } from '../src/app';
 import { encryptConfig, sha256Hex } from '../src/crypto';
@@ -313,7 +313,7 @@ export async function createHarness(
     TURNSTILE_SECRET: 'secret',
     SESSION_PEPPER: SESSION_PEPPER,
     EMAIL: { send: async (m: { to: string; from: string; subject: string; text: string }) => void h.emails.push(m) },
-    EMAIL_FROM: 'Opentill <no-reply@pay.example.com>',
+    EMAIL_FROM: 'Bitpify Payments <no-reply@pay.example.com>',
     AUTH_RATE_LIMIT_PER_IP: { limit: allow } as unknown as RateLimit,
     MAGIC_LINK_RATE_LIMIT_PER_EMAIL: { limit: allow } as unknown as RateLimit,
     SESSION_RATE_LIMIT_PER_USER: { limit: allow } as unknown as RateLimit,

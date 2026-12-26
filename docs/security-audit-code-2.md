@@ -10,11 +10,11 @@
 
 | Check | Result |
 |---|---|
-| `npm test -w @opentill/core` | 173 passed (13 files) |
-| `npm test -w @opentill/worker` | 85 passed (7 files) |
+| `npm test -w @payments/core` | 173 passed (13 files) |
+| `npm test -w @payments/worker` | 85 passed (7 files) |
 | `npx tsc -p packages/core --noEmit` | clean |
 | `npx tsc -p apps/worker --noEmit` | clean |
-| `npm run build -w @opentill/worker` (wrangler dry run) | builds; bindings listed as expected |
+| `npm run build -w @payments/worker` (wrangler dry run) | builds; bindings listed as expected |
 | Migrations 0001→0006 on node:sqlite (FK on, existing rows) | all apply; `foreign_key_check` and `integrity_check` clean (details below) |
 
 ## Verdict
@@ -73,7 +73,7 @@
 ### REV-02: Releases push payments past the wallet's gap limit
 - **Severity:** Medium (funds are not lost, but they are invisible in the merchant's wallet). **Confidence:** Confirmed.
 - **Where:** `address-allocator.ts:84-104` (released indexes are excluded from `unpaidAhead`; only `MAX_UNUSED_RUN = 1000` bounds the run), ADR 0005.
-- **Description:** With the defaults (`gap_window` 20, wallet gap limit 20 in Sparrow, Electrum, Ledger Live and BlueWallet), three rounds of 20 abandoned reveals plus their release let the allocator issue index 60 with no payment since index -1 (reproduced with `allocate`/`release`). A customer who then pays at index 60 settles in Opentill, but the merchant's wallet stops scanning at index 19 and never shows the funds. Nothing tells the merchant, and the run grows by itself on busy stores (checkout abandonment, bots). ADR 0005 documents this, but the default configuration violates the invariant "`gap_window` ≤ wallet gap limit ⇒ the wallet finds every payment".
+- **Description:** With the defaults (`gap_window` 20, wallet gap limit 20 in Sparrow, Electrum, Ledger Live and BlueWallet), three rounds of 20 abandoned reveals plus their release let the allocator issue index 60 with no payment since index -1 (reproduced with `allocate`/`release`). A customer who then pays at index 60 settles in Bitpify Payments, but the merchant's wallet stops scanning at index 19 and never shows the funds. Nothing tells the merchant, and the run grows by itself on busy stores (checkout abandonment, bots). ADR 0005 documents this, but the default configuration violates the invariant "`gap_window` ≤ wallet gap limit ⇒ the wallet finds every payment".
 - **Fix:** Bound the consecutive unused run by a merchant-declared `wallet_gap_limit` (default 20, max 1000), not by the constant 1000. With the default, releases then only help when the merchant has raised their wallet's limit. Show the current run on the dashboard and in the error. (This trades back some availability; combined with REV-01's fix and Turnstile it is acceptable.)
 
 ### REV-03: Pre-PR invoice records break after deploy
@@ -186,7 +186,7 @@
 - **Migrations:** All three are additive and safe on existing data. Verified: 0004 rejects the old pending row and enforces the FK for new values. 0005 triggers fire only on the named columns (an unrelated update of an out-of-range row passes), `next_index` cannot decrease or be NULL, and `gap_window` CHECK works. 0006 defaults are correct (`state_version 0`, `watching 1`). FK and integrity checks are clean.
 - **`commit()` builds SQL column names** from `Object.keys(e.set)`. Every key comes from code (`d1Snapshot`, release/unwatch), so this is not injectable today, but an allow-list would keep it that way.
 - **Rates:** With two sources the "median" is the mean, so the 2% check allows about 4% between sources. Cron runs every 5 min and the maximum age is 10 min, so two missed runs refuse fiat invoices. That is the right direction, but alert on it.
-- **Dead code:** `WALLET_CHANGE_REQUESTS_ENABLED` and the session stub keep a disabled path compiling, which is fine; a test asserts the 501. `Opentill-Sig` is a reasonable extra and not over-engineering.
+- **Dead code:** `WALLET_CHANGE_REQUESTS_ENABLED` and the session stub keep a disabled path compiling, which is fine; a test asserts the 501. `Webhook-Sig` is a reasonable extra and not over-engineering.
 - **Docs:** ADR 0005 should be corrected for REV-01 (the "until a later payment confirms" reasoning) and REV-02 (the default configuration does not meet the invariant). The deploy notes should mention REV-03.
 
 ## Must fix before merge

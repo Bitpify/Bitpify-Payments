@@ -1,4 +1,4 @@
-import type { GreenfieldEventType, Network, StoreEventType } from '@opentill/core';
+import type { GreenfieldEventType, Network, StoreEventType } from '@payments/core';
 import type { AddressAllocatorObject } from './address-allocator-object';
 import type { HeaderChainObject } from './header-chain-object';
 import type { InvoiceObject } from './invoice-object';
@@ -96,7 +96,7 @@ export interface Env {
    * wallet changes cannot be requested. See docs/deployment.md, "Email".
    */
   EMAIL?: EmailBinding;
-  /** Sender address for EMAIL, on a domain onboarded to Cloudflare Email Service, e.g. "Opentill <no-reply@pay.example.com>". */
+  /** Sender address for EMAIL, on a domain onboarded to Cloudflare Email Service, e.g. "Bitpify Payments <no-reply@pay.example.com>". */
   EMAIL_FROM?: string;
   /** Sign-in routes per client IP (`auth:<route>:<ip>`, namespace 1010). Fails closed. */
   AUTH_RATE_LIMIT_PER_IP?: RateLimit;

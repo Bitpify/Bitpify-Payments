@@ -5,12 +5,12 @@ Reference: BTCPay Server's public docs and UI (invoices, checkout, Point of Sale
 
 ## What BTCPay gets right (and we should match)
 
-- **Dashboard invoice creation**: a merchant can create an invoice from the UI (amount, currency, order id, item, buyer email, expiry, redirect, notification URL) and get a shareable link and QR. Opentill is API-only today.
+- **Dashboard invoice creation**: a merchant can create an invoice from the UI (amount, currency, order id, item, buyer email, expiry, redirect, notification URL) and get a shareable link and QR. Bitpify Payments is API-only today.
 - **Checkout**: one clear payment screen, QR plus copy-able BIP21, a visible countdown, live status, a short success screen with a redirect, store logo and brand colour, a language picker, and a dark/light theme.
 - **Point of Sale and Payment Requests**: a shareable shop page or keypad, and a reusable pay-link with a fixed or open amount, partial payments and an expiry.
 - **Operations**: a searchable invoice list with filters and export, refunds (as a pull payment), email notifications, and store branding settings.
 
-Opentill's differentiators to keep: non-custodial, a fresh address per order, Turnstile-gated reveal, held-invoice approval, a passkey login.
+Bitpify Payments' differentiators to keep: non-custodial, a fresh address per order, Turnstile-gated reveal, held-invoice approval, a passkey login.
 
 ## Already done in this PR set
 

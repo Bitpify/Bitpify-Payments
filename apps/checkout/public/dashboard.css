@@ -11,7 +11,7 @@ body.dash { background: var(--bg); }
   padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
 }
 .brand { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
-.brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); flex: none; }
+.brand-mark { width: 26px; height: 26px; background: url('/static/favicon.svg') center / contain no-repeat; flex: none; }
 .brand-name { font-family: var(--font-display); font-weight: 600; font-size: 17px; }
 .store-card {
   display: none; padding: 10px 12px; border-radius: var(--radius-small); background: var(--inset);

@@ -7,7 +7,7 @@ marked **(verify)** are there too, so run `npx wrangler <command> --help` first.
 (Cloudflare bindings, queues, alarms, webhooks, sign-in, restore). It does **not** prove the chain defences: signet is
 unanchored (ADR 0010; deployment.md, section 9).
 
-The worker is `opentill-signet`. A separate `opentill-staging` worker also exists: do not deploy to it, share its
+The worker is `payments-signet`. A separate `payments-staging` worker also exists: do not deploy to it, share its
 secrets, queues or rate-limit namespaces with it, or mix up the two in `-c` files and log filters.
 
 Record the start time. The 48 hours begin when section 4 is complete, not at deploy.
@@ -18,7 +18,7 @@ Record the start time. The 48 hours begin when section 4 is complete, not at dep
 - [ ] Working tree is clean and the commit hash is written down. `SOURCE_URL` (below) must point at that code if you changed it.
 - [ ] Your deploy config for signet is a copy of `apps/worker/wrangler.toml` (never commit real ids; `wrangler.staging.toml` is not git-ignored, see FINAL-O-16, so check `git status` before every commit).
 - [ ] Config values, from deployment.md sections 3 and 9:
-  - [ ] `name = "opentill-signet"`, its **own** D1, KV, queues and DLQ, its own `[[ratelimits]]` `namespace_id`s (not shared with any other worker).
+  - [ ] `name = "payments-signet"`, its **own** D1, KV, queues and DLQ, its own `[[ratelimits]]` `namespace_id`s (not shared with any other worker).
   - [ ] `NETWORK = "testnet"` (signet shares testnet formats; there is no separate value).
   - [ ] `MEMPOOL_URL = "https://mempool.space/signet"`, `BLOCKSTREAM_URL = "https://blockstream.info/signet"` (base only, no `/api`).
   - [ ] Both sources answer address history, not only the tip: `curl -s <base>/api/address/<a tb1 address>/txs` on each returns JSON.
@@ -54,7 +54,7 @@ Record the start time. The 48 hours begin when section 4 is complete, not at dep
 ## 3. Test wallet and store
 
 - [ ] Create a **new** signet wallet account used for nothing else, ever (deployment.md section 6, audit M-05). A wallet that supports signet (Sparrow, or Bitcoin Core with `-signet`) works. Never reuse its account in another store or deployment.
-- [ ] Export the account's **receive** descriptor (`wpkh([fp/84'/1'/0']tpub.../0/*)#checksum`, `tpub`, not `xpub`). Check the first address the wallet shows at index 0 and keep it, so you can compare it with what Opentill shows.
+- [ ] Export the account's **receive** descriptor (`wpkh([fp/84'/1'/0']tpub.../0/*)#checksum`, `tpub`, not `xpub`). Check the first address the wallet shows at index 0 and keep it, so you can compare it with what Bitpify Payments shows.
 - [ ] Get signet coins from a faucet (needs a human check, so it cannot be automated). Keep enough for about a dozen small payments. A second wallet or a second account in the same wallet is the payer; the payer must not be the receiving account.
 - [ ] A webhook receiver you control that logs headers and raw body: a small script, or a request-bin service. It must be able to return 500 on demand, and keep a copy of the signing secret.
 - [ ] Provision the store: `WALLET_ENC_KEY=... SESSION_PEPPER=... PUBLIC_BASE_URL=... node scripts/provision.mjs --email <you> --store-name "Signet test" > provision.sql`, then `npx wrangler d1 execute <db> --remote --file provision.sql -c <config>`. Send yourself the one-time invite link (24 h).
@@ -67,13 +67,13 @@ Run every scenario once, in this order, and tick it only when the **invoice stat
 
 | # | Scenario | Do | Expect |
 |---|---|---|---|
-| 1 | Normal payment | Create invoice, reveal on the checkout page, **compare the address with the wallet's address at that index**, pay the exact amount. | `New`, then `Processing` (both sources agree), then `Settled` at the required confirmations. Events `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceSettled` with rising `Opentill-Sequence`. |
+| 1 | Normal payment | Create invoice, reveal on the checkout page, **compare the address with the wallet's address at that index**, pay the exact amount. | `New`, then `Processing` (both sources agree), then `Settled` at the required confirmations. Events `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceSettled` with rising `Webhook-Sequence`. |
 | 2 | Underpayment | Pay less than amount minus the store tolerance. | `New` + `PaidPartial`, `InvoiceReceivedPayment`. Pay the rest: it settles. Repeat once and let it expire: `Expired` + `PaidPartial`, `InvoiceExpired` with `partiallyPaid: true`. |
 | 3 | Overpayment | Pay more than the amount. | `Settled` + `PaidOver`; `paidAmount` is what arrived. |
 | 4 | Expiry | Create, reveal, do not pay, wait out the expiry (use a short one if the API allows it). | `Expired`, `InvoiceExpired`, no leftover alert, address returns to the pool (ADR 0005). |
 | 5 | Late payment | Pay an expired invoice's address (it is watched for 24 h). | `Expired` + `PaidLate`, `InvoiceReceivedPayment` with `afterExpiration`. Mark it with `POST .../status` as `Settled`, then repeat on another and mark `Invalid`. |
 | 6 | Replacement or dropped payment | Pay with RBF enabled and a low fee, then replace the transaction (higher fee, same outputs) before it confirms. Then, separately, pay and let a transaction be replaced by one that no longer pays the invoice (double-spend yourself, from a payer wallet that is not the receiving account) while still unconfirmed. | Replacement paying the same address: the invoice follows the new transaction and settles once. Payment that disappears: it never settles; if it already settled, it goes `Invalid` (watched to 6 confirmations). Check the logs for a clear event each time. If a reorg is not possible to produce, say so in the record instead of ticking it. |
-| 7 | Webhook delivery and signature | On scenarios 1 to 3, verify each delivery in your receiver: `Opentill-Delivery-Sig` (HMAC over `t.deliveryId.body`, replay window 300 s) and `BTCPay-Sig` (HMAC of body). Tamper with one byte and confirm your check fails. Return 500 from the receiver for one event. | Verifier passes untouched and fails tampered. 500: delivery `failed`, retried, after 11 attempts in the DLQ, `/health/webhooks` turns 503 and your monitor notifies; `redeliver` (new `deliveryId`, `originalDeliveryId` set) turns it green. Deduplicate on `deliveryId`; apply the highest sequence. |
+| 7 | Webhook delivery and signature | On scenarios 1 to 3, verify each delivery in your receiver: `Webhook-Delivery-Sig` (HMAC over `t.deliveryId.body`, replay window 300 s) and `BTCPay-Sig` (HMAC of body). Tamper with one byte and confirm your check fails. Return 500 from the receiver for one event. | Verifier passes untouched and fails tampered. 500: delivery `failed`, retried, after 11 attempts in the DLQ, `/health/webhooks` turns 503 and your monitor notifies; `redeliver` (new `deliveryId`, `originalDeliveryId` set) turns it green. Deduplicate on `deliveryId`; apply the highest sequence. |
 | 8 | Passkey login | Sign out, sign in with the passkey; add a second passkey; try the email link if email is on; generate recovery codes. Try to use the **new** passkey as the factor for a wallet change. | Sign-in works. The new passkey is refused with `403 new-factor-hold` until `NEW_FACTOR_HOLD_HOURS` has passed (the hold is correct behaviour, not a failure). The "this was not me" link appears in the mail, if email is on. |
 | 9 | Wallet change | After the hold, in the dashboard: file a change to a second signet wallet account, approve it with the **current** wallet's signature (not email: email approval takes 7 days or more), wait the cooldown, watch the cron apply it. Cancel a second change before it applies. | Owner alerts at each step (if email is on); `StoreWalletChange*` webhooks; audit lines; after the cooldown the new wallet's addresses are used; the cancelled one never applies. A new invoice after the change pays to the new account. |
 | 10 | Gap limit and public 429 | Reveal abandoned invoices one past the store's wallet gap limit (25 is the figure in deployment.md section 10; read the store's actual limit from `wallet-gap-limit` first). | Merchant sees `gap-limit-reached`; the public checkout sees the generic `429 onchain-unavailable`. Read `wallet-gap-limit`. |
@@ -87,7 +87,7 @@ Look at least at hour 1, 4, 12, 24, 36 and 48, and after every deploy or config 
 in the record.
 
 - [ ] `/health`, `/health/chain`, `/health/webhooks`, `/health/sources`, `/health/config`: all 200, `/health/chain` with `alert: false`.
-- [ ] Logs (Workers Logs for `opentill-signet`): search `ALERT` / `"level":"alert"` and `error`. `metrics.tick` lines arrive about every 5 minutes (none for 15 minutes means a dead cron).
+- [ ] Logs (Workers Logs for `payments-signet`): search `ALERT` / `"level":"alert"` and `error`. `metrics.tick` lines arrive about every 5 minutes (none for 15 minutes means a dead cron).
 - [ ] Webhook failures: `/health/webhooks` counts, DLQ empty except while a test is in progress.
 - [ ] Stuck invoices: nothing sits in `Processing` for hours without a reason (operations.md, "Stuck invoices").
 - [ ] Alarms and reconciler: no `reconciler.missing_do_state`.

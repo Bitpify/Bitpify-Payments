@@ -6,9 +6,9 @@
 //
 //   1. Set MAINTENANCE="1" and WALLET_CHANGE_REQUESTS_ENABLED="false", deploy.
 //   2. Export the rows (from apps/worker):
-//        npx wrangler d1 execute opentill --remote --json --command "$(node ../../scripts/rotate-wallet-key.mjs --query)" > rows.json
+//        npx wrangler d1 execute payments --remote --json --command "$(node ../../scripts/rotate-wallet-key.mjs --query)" > rows.json
 //   3. OLD_WALLET_ENC_KEY=... NEW_WALLET_ENC_KEY=... node ../../scripts/rotate-wallet-key.mjs rows.json > rotate.sql
-//   4. npx wrangler d1 execute opentill --remote --file rotate.sql
+//   4. npx wrangler d1 execute payments --remote --file rotate.sql
 //      then at once: npx wrangler secret put WALLET_ENC_KEY (the new key).
 //   5. Export again (step 2, to rows-after.json) and NEW_WALLET_ENC_KEY=... node ../../scripts/rotate-wallet-key.mjs --verify rows-after.json
 //      must report every row (GET /health/config only checks the newest wallet).
