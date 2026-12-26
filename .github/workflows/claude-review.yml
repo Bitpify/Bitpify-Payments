@@ -13,7 +13,7 @@ name: Claude review
 # branch: on a pull_request run this workflow, the scripts and the lockfile come from the branch and run
 # next to the key. Hence same-repo pull requests only, a key made for this repository, a cap per review.
 # When bumping the SDK version, re-check that Grep and Glob do not follow a symlinked directory out of the
-# checkout (true of 0.3.337) and that the guard still sees every tool call.
+# checkout (true of 0.3.353) and that the guard still sees every tool call.
 on:
   pull_request:
     branches: [main]
