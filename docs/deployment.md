@@ -173,6 +173,7 @@ Local development uses `apps/worker/.dev.vars` (git-ignored; check
 | `MEMPOOL_URL` | yes | `https://mempool.space` | Primary chain source, and the first rate source unless `RATES_URL` is set. Any Esplora-compatible base URL, no trailing path. |
 | `RATES_URL` | no | value of `MEMPOOL_URL` | First rate source: a mempool instance that answers `/api/v1/prices`. **Set it when `MEMPOOL_URL` has no price feed** (plain Esplora, some mempool instances), or fiat invoices are refused after 10 minutes. |
 | `BLOCKSTREAM_URL` | yes | `https://blockstream.info` | Second chain source. |
+| `CHAIN_SPARE_URLS` | no, **recommended** | unset (commented) | Spare chain sources, separated by commas: https base URLs on **other operators**. One is asked only when a main source cannot answer (ADR 0002). Public servers limit requests; without a spare one of them can hold every payment. |
 | `TURNSTILE_SITE_KEY` | yes | placeholder | Public site key of the widget. |
 | `SOURCE_URL` | no | upstream repository | Where `/source` (the footer link on both pages) redirects: the source code of the version you run (AGPL-3.0 section 13). **Set it if you changed the code.** https only. |
 | `WALLET_CHANGE_COOLDOWN_HOURS` | yes | `"72"` | Hours an **approved** wallet change waits before the cron applies it (ADR 0011). Values below 24 are treated as 24. Owners are alerted at request, approval, 24 h before and on apply, and can cancel throughout. |
@@ -182,6 +183,7 @@ Local development uses `apps/worker/.dev.vars` (git-ignored; check
 | `EMAIL_FROM` | with `EMAIL` | `"Bitpify Payments <no-reply@pay.example.com>"` | Sender for the `EMAIL` binding, on a domain onboarded to Cloudflare Email Service. Preflight errors if the binding exists without it. |
 | `RATE_CURRENCIES` | no | `"USD,EUR,GBP,CAD,CHF,AUD,JPY"` (code default `USD,EUR`) | Fiat codes the cron prices. BTC and SATS invoices need no rate. |
 | `COINBASE_URL` | no | `https://api.coinbase.com` | Second rate source. |
+| `KRAKEN_URL` | no | `https://api.kraken.com` | Third rate source (USD, EUR, GBP, CAD, CHF, AUD, JPY). `off` leaves it out. Any two that agree within 2% are enough. |
 | `HEADER_SYNC_BATCH` | no | `"20"` (commented out in the file) | Headers per sync run, 1 to 200. Free plan: 10 or less. |
 | `HEADER_CHAIN_RESET` | no | unset | **Recovery only.** When this value changes at deploy the header chain drops its headers and re-syncs from the checkpoint. Use a dated reason string such as `2026-12-04-deep-reorg`. Leave unset normally. See operations.md. |
 

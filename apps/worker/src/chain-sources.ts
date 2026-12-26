@@ -7,6 +7,8 @@
 // - the two sources must have different base URLs, or `chainSources` refuses to build them (fail closed);
 // - a failure is never cached and never answered from an old entry; the caller sees the error and the agreement
 //   rule treats the source as unavailable, exactly as before;
+// - a spare (`CHAIN_SPARE_URLS`) may stand in for a source that cannot answer, never for one whose answer differs, and
+//   one spare never stands in for both: the two sides of a check are always two different operators;
 // - TTLs are short (seconds to a minute). Only data that a hash or the header chain verifies later (raw
 //   transactions by txid, block headers by hash) lives longer, and only that goes to the optional KV namespace.
 //
@@ -14,7 +16,7 @@
 // check and an invoice poll for one address, many invoices needing the same tip), and repeated lookups inside the
 // TTL are answered from memory. Per-invoice address polling is unique per address, so it is NOT reduced by a
 // cache: at scale the answer is a self-hosted Esplora (docs/launch-controls.md, "Scale limits").
-import { EsploraClient, stripTrailingSlashes, type EsploraTx, type FetchLike, type MerkleProof } from '@payments/core';
+import { EsploraClient, sourceUnavailable, stripTrailingSlashes, type EsploraTx, type FetchLike, type MerkleProof, type Outspend } from '@payments/core';
 import type { Env } from './env';
 
 /** Time to live per operation, in ms. */
@@ -207,6 +209,115 @@ export function normalizeSourceUrl(raw: string): string {
   }
 }
 
+/** How long a source that could not answer is left alone while a spare can be asked instead. */
+export const SOURCE_REST_MS = 60_000;
+/** Until when each source rests, by normalised URL. Per isolate: a hint that saves requests, never a verdict. */
+const restingUntil = new Map<string, number>();
+/** Test hook: forget which sources rest. */
+export const resetSourceRest = (): void => restingUntil.clear();
+const rests = (c: EsploraClient): boolean => (restingUntil.get(c.baseUrl.toLowerCase()) ?? 0) > Date.now();
+
+/** Which spares the two sides of one pair have taken. Shared by the pair, so no spare is ever on both sides. */
+class SparePool {
+  private readonly takenBy = new Map<EsploraClient, FailoverEsploraClient>();
+  constructor(private readonly spares: readonly EsploraClient[]) {}
+
+  /** Spares `side` may ask: its own first, then the free ones, those that rest last. */
+  candidates(side: FailoverEsploraClient): EsploraClient[] {
+    const rank = (c: EsploraClient) => (rests(c) ? 2 : 0) + (this.takenBy.get(c) === side ? 0 : 1);
+    return this.spares.filter((c) => (this.takenBy.get(c) ?? side) === side).sort((x, y) => rank(x) - rank(y));
+  }
+  /** Taken before it is asked and kept for the life of the pair: a late answer can then never reach the other side. */
+  take(spare: EsploraClient, side: FailoverEsploraClient): boolean {
+    if ((this.takenBy.get(spare) ?? side) !== side) return false;
+    this.takenBy.set(spare, side);
+    return true;
+  }
+}
+
+/**
+ * One side of the pair: a source, and spares to ask when it cannot answer (`sourceUnavailable`: rate limited, blocked,
+ * down or too slow). An answer is never second-guessed, so a disagreement between the two sides stays one.
+ */
+export class FailoverEsploraClient extends EsploraClient {
+  constructor(
+    private readonly main: EsploraClient,
+    private readonly pool: SparePool,
+  ) {
+    super({ baseUrl: main.baseUrl });
+  }
+
+  private async ask<T>(call: (c: EsploraClient) => Promise<T>): Promise<T> {
+    const spares = this.pool.candidates(this);
+    // A source that just refused us is asked last, not first: that is what lets a rate limit end.
+    const order = rests(this.main) && spares.some((c) => !rests(c)) ? [...spares, this.main] : [this.main, ...spares];
+    let first: unknown;
+    for (const c of order) {
+      if (c !== this.main && !this.pool.take(c, this)) continue;
+      try {
+        return await call(c);
+      } catch (err) {
+        if (!sourceUnavailable(err)) throw err;
+        restingUntil.set(c.baseUrl.toLowerCase(), Date.now() + SOURCE_REST_MS);
+        first ??= err;
+      }
+    }
+    throw first;
+  }
+
+  override addressTxs(address: string, opts: { requireComplete?: boolean } = {}): Promise<EsploraTx[]> {
+    return this.ask((c) => c.addressTxs(address, opts));
+  }
+  override tipHeight(): Promise<number> {
+    return this.ask((c) => c.tipHeight());
+  }
+  override txHex(txid: string): Promise<string> {
+    return this.ask((c) => c.txHex(txid));
+  }
+  override outspend(txid: string, vout: number): Promise<Outspend> {
+    return this.ask((c) => c.outspend(txid, vout));
+  }
+  override merkleProof(txid: string): Promise<MerkleProof> {
+    return this.ask((c) => c.merkleProof(txid));
+  }
+  override blockTxCount(hash: string): Promise<number> {
+    return this.ask((c) => c.blockTxCount(hash));
+  }
+  override blockHeader(hash: string): Promise<string> {
+    return this.ask((c) => c.blockHeader(hash));
+  }
+  override blockHashAtHeight(height: number): Promise<string> {
+    return this.ask((c) => c.blockHashAtHeight(height));
+  }
+}
+
+const hostOf = (raw: string): string | undefined => {
+  try {
+    const u = new URL(raw);
+    return u.protocol === 'https:' ? u.host.toLowerCase() : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * The usable spares in `CHAIN_SPARE_URLS` (separated by commas). One on the host of a main source or of an earlier
+ * spare is left out: it would let an operator agree with itself. So is anything that is not an https URL. The
+ * preflight reports both; here they only mean one spare less.
+ */
+export function spareUrls(env: Pick<Env, 'MEMPOOL_URL' | 'BLOCKSTREAM_URL' | 'CHAIN_SPARE_URLS'>): string[] {
+  const seen = new Set([hostOf(env.MEMPOOL_URL), hostOf(env.BLOCKSTREAM_URL)]);
+  const out: string[] = [];
+  for (const raw of (env.CHAIN_SPARE_URLS ?? '').split(',')) {
+    const url = raw.trim();
+    const host = hostOf(url);
+    if (!host || seen.has(host)) continue;
+    seen.add(host);
+    out.push(url);
+  }
+  return out;
+}
+
 export interface ChainSourcesOptions {
   /** Default true. The header-chain object passes false: its sync must see each source's current answer. */
   cache?: boolean;
@@ -217,9 +328,20 @@ export interface ChainSourcesOptions {
  * The two chain sources of this deployment, from `MEMPOOL_URL` and `BLOCKSTREAM_URL` (any Esplora-compatible
  * base URL: mempool.space, blockstream.info, or a self-hosted electrs/esplora; the names are historical), with
  * the optional per-source auth header. Throws if both resolve to one source: agreement between a source and
- * itself is not agreement.
+ * itself is not agreement. With `CHAIN_SPARE_URLS`, a side whose source cannot answer asks a spare instead. Ask for a
+ * new pair per check: which side holds which spare is decided once per pair.
  */
-export function chainSources(env: Pick<Env, 'MEMPOOL_URL' | 'BLOCKSTREAM_URL' | 'MEMPOOL_AUTH_HEADER' | 'BLOCKSTREAM_AUTH_HEADER' | 'CHAIN_CACHE' | 'CHAIN_CACHE_DISABLED'>, opts: ChainSourcesOptions = {}): [CachingEsploraClient, CachingEsploraClient] {
+export function chainSources(env: SourceEnv, opts: ChainSourcesOptions = {}): [EsploraClient, EsploraClient] {
+  const [a, b, ...spares] = configuredSources(env, opts);
+  if (spares.length === 0) return [a, b];
+  const pool = new SparePool(spares);
+  return [new FailoverEsploraClient(a, pool), new FailoverEsploraClient(b, pool)];
+}
+
+type SourceEnv = Pick<Env, 'MEMPOOL_URL' | 'BLOCKSTREAM_URL' | 'CHAIN_SPARE_URLS' | 'MEMPOOL_AUTH_HEADER' | 'BLOCKSTREAM_AUTH_HEADER' | 'CHAIN_CACHE' | 'CHAIN_CACHE_DISABLED'>;
+
+/** Every configured source on its own, without failover: the two main ones, then the spares. */
+export function configuredSources(env: SourceEnv, opts: ChainSourcesOptions = {}): [CachingEsploraClient, CachingEsploraClient, ...CachingEsploraClient[]] {
   if (normalizeSourceUrl(env.MEMPOOL_URL) === normalizeSourceUrl(env.BLOCKSTREAM_URL)) {
     throw new Error('MEMPOOL_URL and BLOCKSTREAM_URL name the same source; the two chain sources must be independent');
   }
@@ -237,5 +359,9 @@ export function chainSources(env: Pick<Env, 'MEMPOOL_URL' | 'BLOCKSTREAM_URL' | 
       ...(env.CHAIN_CACHE && useCache ? { kv: env.CHAIN_CACHE } : {}),
     });
   };
-  return [make(env.MEMPOOL_URL, env.MEMPOOL_AUTH_HEADER, 'MEMPOOL_AUTH_HEADER'), make(env.BLOCKSTREAM_URL, env.BLOCKSTREAM_AUTH_HEADER, 'BLOCKSTREAM_AUTH_HEADER')];
+  return [
+    make(env.MEMPOOL_URL, env.MEMPOOL_AUTH_HEADER, 'MEMPOOL_AUTH_HEADER'),
+    make(env.BLOCKSTREAM_URL, env.BLOCKSTREAM_AUTH_HEADER, 'BLOCKSTREAM_AUTH_HEADER'),
+    ...spareUrls(env).map((url) => make(url, undefined, 'CHAIN_SPARE_URLS')),
+  ];
 }

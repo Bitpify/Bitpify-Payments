@@ -141,6 +141,9 @@ describe('launch controls config (REV-36)', () => {
 
   it('O-10: unsafe-but-accepted settings are errors', () => {
     const one = (mutate) => errorsOf(fixture({ toml: (t) => mutate(fillPlaceholders(t)) }).root);
+    const spares = (v) => one((t) => t.replace(/^BLOCKSTREAM_URL = .*$/m, `$&\nCHAIN_SPARE_URLS = "${v}"`)).filter((e) => /CHAIN_SPARE_URLS/.test(e)).length;
+    assert.equal(spares('https://s.example, https://t.example'), 0);
+    assert.equal(spares('https://Blockstream.info/x,http://s.example,https://t.example,https://t.example/signet'), 3);
     assert.ok(one((t) => t.replace(/^BLOCKSTREAM_URL = .*$/m, 'BLOCKSTREAM_URL = "https://Mempool.space/"')).some((e) => /MEMPOOL_URL and BLOCKSTREAM_URL are the same/.test(e)));
     assert.ok(one((t) => t.replace(/^enabled = true$/m, 'enabled = false')).some((e) => /observability/.test(e)));
     assert.ok(one((t) => t.replace('0x4AAAAAAAexample', '1x00000000000000000000AA')).some((e) => /Cloudflare test key/.test(e)));

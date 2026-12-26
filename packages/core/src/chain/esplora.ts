@@ -55,9 +55,21 @@ export class EsploraError extends Error {
   constructor(
     message: string,
     readonly status?: number,
+    /** No HTTP answer at all: a timeout or a network error. */
+    readonly unreachable = false,
   ) {
     super(message);
   }
+}
+
+/**
+ * Whether an error means the source cannot answer right now: unreachable, blocking or rate limiting us, or a server
+ * error. Another source may then be asked instead. False for an answer (404, malformed or refused data): asking
+ * someone else after an answer we dislike would let the most convenient source win.
+ */
+export function sourceUnavailable(err: unknown): boolean {
+  if (!(err instanceof EsploraError)) return false;
+  return err.unreachable || err.status === 403 || err.status === 408 || err.status === 429 || (err.status !== undefined && err.status >= 500);
 }
 
 /** 21 million BTC in satoshis: no output value can exceed it. */
@@ -229,7 +241,7 @@ export class EsploraClient {
       return await res.text();
     } catch (err) {
       if (err instanceof EsploraError) throw err;
-      throw new EsploraError(`GET ${path} failed: ${(err as Error).message} (${this.host()})`);
+      throw new EsploraError(`GET ${path} failed: ${(err as Error).message} (${this.host()})`, undefined, true);
     } finally {
       clearTimeout(timer);
     }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { combineRates, parseCoinbaseRates, parseMempoolPrices, parseStoredRate } from '../src/rates';
+import { combineRates, parseCoinbaseRates, parseKrakenTicker, parseMempoolPrices, parseStoredRate } from '../src/rates';
 
 const NOW = 1_700_000_000_000;
 
@@ -30,6 +30,24 @@ describe('combineRates', () => {
     });
     expect(combineRates([{ source: 'a', rate: 100 }, { source: 'b', rate: undefined }], NOW)).toBeUndefined();
     expect(combineRates([{ source: 'a', rate: 100 }, { source: 'b', rate: 110 }], NOW)).toBeUndefined();
+  });
+
+  it('with three sources, leaves out one that is missing or far off, and needs a majority', () => {
+    const three = (a?: number, b?: number, c?: number) => combineRates([{ source: 'a', rate: a }, { source: 'b', rate: b }, { source: 'c', rate: c }], NOW);
+    expect(three(100, 101, 100.5)).toMatchObject({ rate: 100.5, sources: ['a', 'b', 'c'] });
+    expect(three(undefined, 100, 101)).toMatchObject({ rate: 100.5, sources: ['b', 'c'] });
+    expect(three(100, 150, 101)).toMatchObject({ rate: 100.5, sources: ['a', 'c'] });
+    expect(three(100, 110, 120)).toBeUndefined();
+    expect(three(undefined, undefined, 100)).toBeUndefined();
+    expect(combineRates([100, 101, 200, 201].map((rate, i) => ({ source: String(i), rate })), NOW)).toBeUndefined();
+  });
+
+  it('parses the Kraken ticker, both pair spellings, and nothing from an error', () => {
+    const c = (p: unknown) => ({ c: [p, '0.1'] });
+    expect(parseKrakenTicker({ error: [], result: { XXBTZEUR: c('46211.30000'), XBTCHF: c('42680.8'), XETHZEUR: c('1'), XXBTZUSD: c('x'), XXBTZGBP: {} } })).toEqual({ EUR: 46211.3, CHF: 42680.8 });
+    expect(parseKrakenTicker({ error: ['EQuery:Unknown asset pair'], result: { XXBTZEUR: c('1') } })).toEqual({});
+    expect(parseKrakenTicker({ error: ['EService:Unavailable'] })).toEqual({});
+    expect(parseKrakenTicker(null)).toEqual({});
   });
 
   it('parses source formats defensively', () => {

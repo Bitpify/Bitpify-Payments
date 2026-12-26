@@ -43,6 +43,11 @@ export interface Env {
   HEADER_CHAIN: DurableObjectNamespace<HeaderChainObject>;
   MEMPOOL_URL: string;
   BLOCKSTREAM_URL: string;
+  /**
+   * Optional spare chain sources, separated by commas (Esplora-compatible https base URLs on other operators). One is
+   * asked only when a main source cannot answer: rate limited, blocked, down or too slow (ADR 0002).
+   */
+  CHAIN_SPARE_URLS?: string;
   PUBLIC_BASE_URL: string;
   /** The deployment's bitcoin network; wallets for other networks are refused (CODE-09). */
   NETWORK: Network;
@@ -65,6 +70,8 @@ export interface Env {
   RATES_URL?: string;
   /** Second rate source (Coinbase-style exchange-rates API); default https://api.coinbase.com. */
   COINBASE_URL?: string;
+  /** Third rate source (Kraken's public ticker); default https://api.kraken.com. `off` leaves it out. */
+  KRAKEN_URL?: string;
   /** Hours an approved wallet change waits before it takes effect (ADDR-01, ADR 0011); default 72, at least 24. */
   WALLET_CHANGE_COOLDOWN_HOURS: string;
   /**

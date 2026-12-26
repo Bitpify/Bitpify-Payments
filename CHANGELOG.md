@@ -15,10 +15,14 @@ Pull request numbers refer to the earlier private development repository, so the
 - API keys (`otk_`), sign-in sessions, passkeys and wallet fingerprints are unchanged. The theme and store choice remembered in the dashboard are asked for once more.
 
 ### Added
+- `CHAIN_SPARE_URLS`: spare chain sources, asked only when a main one cannot answer (rate limited, blocked, down or too slow). Two different operators must still agree (ADR 0002). **Set it before you take real payments.** No migration.
+- Kraken as a third price source, on by default (`KRAKEN_URL`). Any two sources that agree within 2% set the rate, so one that is down or far off no longer stops fiat invoices.
 - An owner can add another store from the dashboard (Settings, Add a store), up to 10 per account, after confirming with a passkey or recovery code. `STORE_CREATION_ENABLED = "false"` turns it off (ADR 0018). No migration.
 - `RATES_URL`: a price source separate from the chain source, for a `MEMPOOL_URL` without a price feed.
 
 ### Fixed
+- `/health/sources` also turns red when invoices are held open after they expired, or when a currency in use has no fresh price. Both happened while it stayed green.
+- A price source that fails is asked once more, and the log says which one failed and why.
 - Issuing an address asks a chain source that failed once more before giving up, so one slow answer no longer stops a payment.
 - On small screens the store switcher is shown when the user has several stores.
 - Point of sale: an expired sale that did receive money (partial, late or undone by a reorg) no longer reads "nothing was paid", and a partial payment on an open sale is shown.

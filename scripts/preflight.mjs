@@ -332,6 +332,16 @@ export function checkRepo({ root, configPath, queue = REQUIRED_QUEUE }) {
   if (typeof vars.MEMPOOL_URL === 'string' && origin(vars.MEMPOOL_URL) !== '' && origin(vars.MEMPOOL_URL) === origin(vars.BLOCKSTREAM_URL)) {
     errors.push(`MEMPOOL_URL and BLOCKSTREAM_URL are the same ("${vars.MEMPOOL_URL}"): payments are cross-checked against two independent chain sources, so one source would confirm itself`);
   }
+  if (vars.CHAIN_SPARE_URLS !== undefined) {
+    const host = (u) => { try { const x = new URL(String(u).trim()); return x.protocol === 'https:' ? x.host.toLowerCase() : ''; } catch { return ''; } };
+    const seen = new Set([host(vars.MEMPOOL_URL), host(vars.BLOCKSTREAM_URL)]);
+    for (const url of String(vars.CHAIN_SPARE_URLS).split(',').map((u) => u.trim()).filter(Boolean)) {
+      const h = host(url);
+      if (!h) errors.push(`CHAIN_SPARE_URLS: "${url}" is not an https URL, so the Worker ignores it`);
+      else if (seen.has(h)) errors.push(`CHAIN_SPARE_URLS: "${url}" is on the same host as another chain source, so the Worker ignores it: a spare must be another operator`);
+      seen.add(h);
+    }
+  }
   if (cfg.observability?.enabled !== true) {
     errors.push('[observability] enabled must be true: without it the security log lines (sign-in, wallet change, key health) are not kept');
   }

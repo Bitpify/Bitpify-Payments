@@ -340,6 +340,33 @@ describe('rate refresh (CODE-13)', () => {
     expect(JSON.parse(h.kv.get('rate:BTC_USD')!).sources).toEqual(['prices.example', 'coinbase']);
   });
 
+  it('one of three sources down or far off: the other two set the rate; the reason is logged', async () => {
+    const h = await createHarness();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const asked: string[] = [];
+    const fetchImpl = (kraken: string) => (async (url: string | URL | Request) => {
+      asked.push(String(url));
+      if (String(url).includes('mempool')) return new Response('slow down', { status: 429 });
+      if (String(url).includes('kraken')) return Response.json({ error: [], result: { XXBTZUSD: { c: [kraken, '1'] }, XXBTZEUR: { c: ['90000', '1'] } } });
+      return Response.json({ data: { currency: 'BTC', rates: { USD: '100500', EUR: '90100' } } });
+    }) as typeof fetch;
+    expect(await refreshRates(h.env, NOW, fetchImpl('100000'))).toEqual(['USD', 'EUR']);
+    expect(JSON.parse(h.kv.get('rate:BTC_USD')!)).toEqual({ rate: 100_250, sources: ['coinbase', 'kraken'], fetchedAt: NOW });
+    expect(asked.filter((u) => u.includes('mempool'))).toHaveLength(2); // asked twice, then given up for this tick
+    expect(asked).toContain('https://api.kraken.com/0/public/Ticker?pair=XBTUSD,XBTEUR');
+    expect(warn).toHaveBeenCalledWith('rate source failed', { source: new URL(h.env.MEMPOOL_URL).host, reason: 'HTTP 429' });
+    expect(await refreshRates(h.env, NOW + 1, fetchImpl('150000'))).toEqual(['EUR']); // two that disagree set nothing
+    warn.mockRestore();
+  });
+
+  it('KRAKEN_URL = "off" asks only two sources', async () => {
+    const h = await createHarness();
+    h.env.KRAKEN_URL = 'off';
+    const asked: string[] = [];
+    await refreshRates(h.env, NOW, (async (url: string | URL | Request) => { asked.push(String(url)); return Response.json({}); }) as typeof fetch);
+    expect(asked.some((u) => /kraken|off/.test(u))).toBe(false);
+  });
+
   it('CODE-13: one source down means no update (the old rate ages out)', async () => {
     const h = await createHarness();
     const failing = (async (url: string | URL | Request) =>

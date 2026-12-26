@@ -178,7 +178,7 @@ emailed when it changes.
   `InvoiceInvalid` or `InvoiceExpired` at the end. `InvoiceApproved` is new: subscribe to it, or to `*`.
 
 The amount is converted to sats at creation (fiat uses a rate no older than 10
-minutes, taken from two sources that agree within 2%; rounding is up) and must
+minutes, taken from at least two sources that agree within 2%; rounding is up) and must
 be **between 546 sats and 21 million BTC**, and no more than the store's cap
 (default **0.01 BTC**, `GET`/`PUT .../limits`); above it the answer is
 `422 amount-too-large`. The cap is per invoice: enforce your own order limits too.
