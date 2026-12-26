@@ -19,7 +19,7 @@ import {
   priceInSats,
   satsToBtc,
   toGreenfield,
-} from '@opentill/core';
+} from '@payments/core';
 import { audit } from './auth/audit';
 import { alertOwners } from './auth/email';
 import { requireStepUp, type AppEnv } from './auth/session';

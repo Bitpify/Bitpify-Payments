@@ -29,9 +29,9 @@ has the analysis and the design I would build.
 
 | Check | Result |
 |---|---|
-| `@opentill/core` | 290/290 pass |
-| `@opentill/checkout` | 226/226 pass |
-| `@opentill/worker` | 403/403 pass (23 files) |
+| `@payments/core` | 290/290 pass |
+| `@payments/checkout` | 226/226 pass |
+| `@payments/worker` | 403/403 pass (23 files) |
 | scripts (`node --test scripts/preflight.test.mjs`) | 25/25 pass |
 | `npm run typecheck` | pass |
 | `npm run build` | pass (wrangler dry run, exit 0) |
@@ -344,9 +344,9 @@ setting are still future work. I would still want one of them before large funds
 
 | Check | Result |
 |---|---|
-| `@opentill/core` | 290/290 |
-| `@opentill/checkout` | 234/234 |
-| `@opentill/worker` | first full run 430/431: `checkout-status.test.ts` failed (LOGINFIX-17, a flaky assertion, unrelated to the PR). Rerun once: 431/431 (24 files) |
+| `@payments/core` | 290/290 |
+| `@payments/checkout` | 234/234 |
+| `@payments/worker` | first full run 430/431: `checkout-status.test.ts` failed (LOGINFIX-17, a flaky assertion, unrelated to the PR). Rerun once: 431/431 (24 files) |
 | scripts | 26/26 |
 | `npm run typecheck`, `npm run build` | pass, pass |
 | `verify-webauthn-workerd` | registration true, authentication true, wrongOrigin refused |

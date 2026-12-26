@@ -1,4 +1,4 @@
-import type { GreenfieldAdditionalStatus } from '@opentill/core';
+import type { GreenfieldAdditionalStatus } from '@payments/core';
 import { describe, expect, it } from 'vitest';
 import { invoiceQueryString } from '../src/dashboard/api';
 import {
@@ -146,7 +146,7 @@ describe('wallet helpers', () => {
     expect(cmd).toContain("--store-id 's1' --no-api-key");
     expect(cmd).toContain(`--wallet 'wpkh([ab/84'\\''/0'\\''/0'\\'']xpub)'`);
     expect(cmd).toContain('--script-type p2tr > wallet.sql');
-    expect(cmd).toContain('npx wrangler d1 execute opentill --remote --file wallet.sql');
+    expect(cmd).toContain('npx wrangler d1 execute payments --remote --file wallet.sql');
     expect(provisionCommand({ storeId: '' })).toContain("<store id>");
   });
 });

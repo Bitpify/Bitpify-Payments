@@ -55,7 +55,7 @@ const rules = (path) => {
 const reviewRules = rules('REVIEW.md');
 const projectRules = rules('CONTRIBUTING.md');
 
-const system = `You review one pull request of Opentill, a non-custodial bitcoin payment processor (1.0 for capped use, it
+const system = `You review one pull request of Bitpify Payments, a non-custodial bitcoin payment processor (1.0 for capped use, it
 handles other people's money). Look for real defects: money lost, missed or credited wrongly; address reuse;
 settlement without two agreeing sources; authentication or tenant isolation holes; secrets or addresses in
 logs; monitoring that can stay green during a failure; docs that contradict the code. Also check the

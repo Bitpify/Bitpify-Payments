@@ -11,7 +11,7 @@ import {
   type Network,
   type OnchainWalletConfig,
   type ScriptType,
-} from '@opentill/core';
+} from '@payments/core';
 
 export type WalletInputResult =
   | { ok: true; config: OnchainWalletConfig; firstAddress: string }

@@ -6,7 +6,7 @@
 // or anything about other invoices (REV-24). Add a field only after asking whether a
 // stranger holding the invoice link may see it. The invoice id (a random UUIDv4,
 // 122 bits) is the capability: there is no listing route and an unknown id answers 404.
-import { approvalStatus, parseRedirectUrl, redirectOriginAllowed, satsToBtc } from '@opentill/core';
+import { approvalStatus, parseRedirectUrl, redirectOriginAllowed, satsToBtc } from '@payments/core';
 import type { InvoiceRecord } from './invoice-outbox';
 
 /** `crypto.randomUUID()` output, the only shape an invoice id has. */

@@ -166,6 +166,14 @@ body.checkout { background: var(--bg); }
 }
 .co-footer .icon { width: 12px; height: 12px; }
 .co-footer .source-link { color: inherit; }
+.co-footer > * { white-space: nowrap; }
+/* Phones: the note and the source link each get a line, without the dot between them. */
+@media (max-width: 440px) {
+  .co-footer { flex-wrap: wrap; row-gap: 4px; }
+  .co-footer #footer-note { max-width: calc(100% - 18px); }
+  .co-footer #footer-note + span { display: none; }
+  .co-footer .source-link { flex-basis: 100%; text-align: center; }
+}
 .banner { text-align: center; }
 
 /* Receipt: print only the paid card. */

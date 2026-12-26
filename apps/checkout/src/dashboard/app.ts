@@ -22,8 +22,8 @@ import { describeError } from './view';
 import { WalletScreen } from './wallet';
 import { WebhooksScreen } from './webhooks';
 
-const STORE_STORAGE = 'opentill:dashboard:store';
-const FIRST_RUN_SKIPPED = 'opentill:dashboard:passkey-later';
+const STORE_STORAGE = 'pay:dashboard:store';
+const FIRST_RUN_SKIPPED = 'pay:dashboard:passkey-later';
 
 export type ViewName = 'invoices' | 'pos' | 'wallet' | 'webhooks' | 'activity' | 'settings' | 'security' | 'api-keys';
 const VIEWS: Record<ViewName, { title: string; sub: string; owner?: boolean }> = {
@@ -444,7 +444,7 @@ export class Dashboard {
 
 function readConfig(doc: Document): { turnstileSiteKey: string } {
   try {
-    const raw = doc.querySelector('meta[name="opentill-config"]')?.getAttribute('content') ?? '{}';
+    const raw = doc.querySelector('meta[name="app-config"]')?.getAttribute('content') ?? '{}';
     const c = JSON.parse(raw) as { turnstileSiteKey?: unknown };
     return { turnstileSiteKey: typeof c.turnstileSiteKey === 'string' ? c.turnstileSiteKey : '' };
   } catch {

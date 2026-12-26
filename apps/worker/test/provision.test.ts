@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it, vi } from 'vitest';
-import { deriveAddress, loadWallet } from '@opentill/core';
+import { deriveAddress, loadWallet } from '@payments/core';
 import { decryptConfig, sha256Hex } from '../src/crypto';
 import { walletAad, webhookSecretAad } from '../src/env';
 import {
@@ -182,7 +182,7 @@ describe('REV-37: provisioning script', () => {
       spawnSync(process.execPath, [SCRIPT, ...args], { env: { PATH: process.env.PATH ?? '', ...e }, encoding: 'utf8' });
     const ok = run(['--email', 'a@example.com', '--store-name', 'S', '--wallet', BIP84_ZPUB_KEY, '--webhook-url', 'https://hooks.test/x']);
     expect(ok.status).toBe(0);
-    expect(ok.stdout).toMatch(/^-- Opentill provisioning/);
+    expect(ok.stdout).toMatch(/^-- Bitpify Payments provisioning/);
     expect(ok.stdout).not.toMatch(/otk_|whsec_/);
     expect(ok.stderr.match(/otk_[A-Za-z0-9_-]{43}/g)).toHaveLength(1);
     expect(ok.stderr.match(/whsec_[0-9a-f]{64}/g)).toHaveLength(1);

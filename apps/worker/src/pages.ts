@@ -57,7 +57,7 @@ export const PAGE_HEADERS: Readonly<Record<string, string>> = Object.freeze({
 });
 
 /** The upstream repository: the default answer of `/source` (O-14). */
-export const DEFAULT_SOURCE_URL = 'https://github.com/opentill-dev/opentill';
+export const DEFAULT_SOURCE_URL = 'https://github.com/Bitpify/Bitpify-Payments';
 
 /** Where `/source` sends users: SOURCE_URL when it is an https URL, else the upstream repository. */
 export function sourceUrl(env: { SOURCE_URL?: string | undefined }): string {
@@ -72,8 +72,8 @@ export function sourceUrl(env: { SOURCE_URL?: string | undefined }): string {
   return DEFAULT_SOURCE_URL;
 }
 
-/** Placeholder in the page template's <meta name="opentill-config">. */
-const CONFIG_TOKEN = '__OPENTILL_CONFIG__';
+/** Placeholder in the page template's <meta name="app-config">. */
+const CONFIG_TOKEN = '__APP_CONFIG__';
 
 const escapeAttr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 

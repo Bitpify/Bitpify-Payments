@@ -1,6 +1,6 @@
 // Shared verified header chain and reorg handling (REV-04, ADR 0010).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HeaderChain, parseHeader, type Checkpoint } from '@opentill/core';
+import { HeaderChain, parseHeader, type Checkpoint } from '@payments/core';
 import { HeaderChainObject, SYNC_STALE_AFTER_MS } from '../src/header-chain-object';
 import type { Env } from '../src/env';
 import {

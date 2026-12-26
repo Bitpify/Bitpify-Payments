@@ -220,7 +220,7 @@ export function provisionCommand(o: { storeId: string; descriptor?: string; scri
     `  --wallet ${o.descriptor ? shellQuote(o.descriptor) : "'<xpub, zpub or descriptor>'"}${o.scriptType ? ' \\' : ' > wallet.sql'}`,
   ];
   if (o.scriptType) lines.push(`  --script-type ${o.scriptType} > wallet.sql`);
-  lines.push('npx wrangler d1 execute opentill --remote --file wallet.sql   # from apps/worker');
+  lines.push('npx wrangler d1 execute payments --remote --file wallet.sql   # from apps/worker');
   return lines.join('\n');
 }
 

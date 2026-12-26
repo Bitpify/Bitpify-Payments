@@ -9,7 +9,7 @@
 //               fingerprint, the request id and an expiry (24 h to approve). Every owner is emailed and the
 //               store's webhooks get StoreWalletChangeRequested.
 //   2. approve  EITHER a signature of the challenge by the OLD wallet's first receive address (BIP-322 simple
-//               or legacy signmessage, @opentill/core message-signature.ts), which an attacker holding only
+//               or legacy signmessage, @payments/core message-signature.ts), which an attacker holding only
 //               the session (or the database) cannot make; OR, when the old wallet cannot sign, a fresh PASSKEY or
 //               RECOVERY-CODE step-up (never an email link alone, LOGIN-01) plus a link sent to the requesting
 //               owner's account email.
@@ -27,7 +27,7 @@
 // Only one open (pending or approved) request per store (unique index, migration 0012). An approval path that
 // runs in this worker cannot stop an attacker who controls the code or the deploy (ADDR-01 (c)); the alerts,
 // the cooldown and the plugin-side address check (ADDR-02) are what limit that case.
-import { deriveAddress, loadWallet, serializeWallet, verifyMessageSignature, type OnchainWalletConfig, type StoreEventType } from '@opentill/core';
+import { deriveAddress, loadWallet, serializeWallet, verifyMessageSignature, type OnchainWalletConfig, type StoreEventType } from '@payments/core';
 import { audit } from './auth/audit';
 import { cooldownHours, EMAIL_APPROVAL_MIN_COOLDOWN_HOURS, emailCooldownHours, MIN_COOLDOWN_HOURS, rp, WALLET_CHANGE_APPROVAL_MS, walletChangesKilled } from './auth/config';
 import { alertOwners } from './auth/email';
@@ -40,13 +40,14 @@ export const requestAad = (storeId: string, requestId: string): string => `${sto
 
 /** Short, stable fingerprint of a watch-only wallet (what the merchant compares, with the first address). */
 export async function walletFingerprint(config: OnchainWalletConfig): Promise<string> {
+  // The prefix keeps the project's first name on purpose: changing it would change every fingerprint a merchant has noted.
   return (await sha256Hex(`opentill-wallet|${config.network}|${config.scriptType}|${config.receiveXpub}`)).slice(0, 16);
 }
 
 /** One line of ASCII, so it survives copy and paste into any wallet's "sign message" field. */
 export function challengeText(o: { host: string; storeId: string; requestId: string; newFirstAddress: string; fingerprint: string; expiresAt: number }): string {
   return (
-    `Opentill wallet change | host ${o.host} | store ${o.storeId} | new first address ${o.newFirstAddress} | ` +
+    `Bitpify Payments wallet change | host ${o.host} | store ${o.storeId} | new first address ${o.newFirstAddress} | ` +
     `new wallet ${o.fingerprint} | request ${o.requestId} | valid until ${new Date(o.expiresAt).toISOString().replace(/\.\d{3}Z$/, 'Z')}`
   );
 }

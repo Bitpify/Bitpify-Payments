@@ -1,7 +1,7 @@
 -- Run once after a D1 restore, BEFORE MAINTENANCE or WALLET_CHANGE_REQUESTS_ENABLED is switched back
 -- (docs/operations.md, "Backup and restore"; final audit O-02 to O-04). From apps/worker:
 --
---   npx wrangler d1 execute opentill --remote --file ../../scripts/after-restore.sql
+--   npx wrangler d1 execute payments --remote --file ../../scripts/after-restore.sql
 --
 -- A restore brings back whatever was ended after the restore point. This ends all of it, wanted or not:
 -- open wallet changes, sessions, API keys, email links, WebAuthn challenges and recovery codes. It also

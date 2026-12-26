@@ -44,7 +44,7 @@ acked every job without delivering it, and rates carried no timestamp.
   `overPaid`, `manuallyMarked`, `partiallyPaid`, `afterExpiration`) with:
   - `BTCPay-Sig: sha256=<hex HMAC-SHA256(UTF8(secret), body)>`, the format in
     BTCPay's Greenfield webhook documentation, for plugin compatibility;
-  - `Opentill-Sig: t=<unix seconds>,v1=<hex HMAC-SHA256(secret,
+  - `Webhook-Sig: t=<unix seconds>,v1=<hex HMAC-SHA256(secret,
     "<t>.<deliveryId>.<body>")>`, so receivers can reject replays (WH-01).
   The delivery id is derived from (event id, webhook id), so retries and
   duplicate queue messages reuse it; `webhook_deliveries` records each attempt
@@ -65,7 +65,7 @@ acked every job without delivering it, and rates carried no timestamp.
 - Greenfield reads of an invoice come from the DO, so they are current even
   while the outbox is still draining.
 - After `max_retries` the queue message goes to the dead-letter queue
-  (`opentill-webhooks-dlq`, wrangler.toml); its deliveries stay `failed` in
+  (`payments-webhooks-dlq`, wrangler.toml); its deliveries stay `failed` in
   `webhook_deliveries`.
 - Webhook secrets are encrypted with `WALLET_ENC_KEY` (AAD bound to the row).
   Managing webhooks (create, rotate) is not part of this change.
@@ -74,7 +74,7 @@ acked every job without delivering it, and rates carried no timestamp.
 
 - **Ordering.** Delivery stays at-least-once and not strictly ordered across
   retries. Every body carries `sequence` and every request an
-  `Opentill-Sequence` header: the invoice state version of the event, which
+  `Webhook-Sequence` header: the invoice state version of the event, which
   only grows. The consumer skips an event for a (webhook, invoice) once an event
   with a higher version was delivered (`webhook.superseded` log line), so a
   retried `InvoiceProcessing` is not sent after `InvoiceSettled`. In-flight

@@ -21,7 +21,7 @@ const session = (o: Record<string, unknown> = {}) => ({
 });
 const walletState = (o: Record<string, unknown> = {}) => ({ features: { connect: true, change: true, email: true }, cooldownHours: 72, network: 'mainnet', wallet: null, change: null, ...o });
 const connected = { id: 'w1', scriptType: 'p2wpkh', firstAddress: OLD, fingerprint: '1a2b3c4d5e6f7a8b', origin: null, createdAt: NOW - 86_400_000 };
-const CHALLENGE = `Opentill wallet change | host pay.example.com | store s1 | new first address ${NEW} | new wallet 9f8e7d6c5b4a3921 | request r1 | valid until 2026-12-04T12:00:00Z`;
+const CHALLENGE = `Bitpify Payments wallet change | host pay.example.com | store s1 | new first address ${NEW} | new wallet 9f8e7d6c5b4a3921 | request r1 | valid until 2026-12-04T12:00:00Z`;
 const pending = { id: 'r1', status: 'pending', requestedAt: NOW, requestedBy: 'owner@shop.example', scriptType: 'p2wpkh', newFirstAddress: NEW, newFingerprint: '9f8e7d6c5b4a3921', oldFirstAddress: OLD, challenge: CHALLENGE, approveBy: NOW + 86_400_000, approvedAt: null, approvalMethod: null, effectiveAt: null };
 const approved = { ...pending, status: 'approved', challenge: null, approveBy: null, approvedAt: NOW, approvalMethod: 'signature', effectiveAt: NOW + 72 * 3_600_000 };
 
@@ -263,7 +263,7 @@ describe('the session', () => {
 
   it('a user without a passkey is offered the email confirmation in the dialog', async () => {
     sessionAnswer = session({ passkeys: 0 });
-    dom.window.sessionStorage.setItem('opentill:dashboard:passkey-later', '1');
+    dom.window.sessionStorage.setItem('pay:dashboard:passkey-later', '1');
     route('PUT', /wallet-gap-limit$/, () => json(403, { code: 'step-up-required', message: 'x' }));
     route('POST', /^\/auth\/step-up\/email$/, () => json(202, { sent: true, message: 'We sent a confirmation link to owner@shop.example.' }));
     await start();
@@ -279,7 +279,7 @@ describe('the session', () => {
 
   it('LOGIN-01: a strong step-up (wallet, webhooks, keys) is never offered by email; a user without a passkey is told to add one first', async () => {
     sessionAnswer = session({ passkeys: 0 });
-    dom.window.sessionStorage.setItem('opentill:dashboard:passkey-later', '1');
+    dom.window.sessionStorage.setItem('pay:dashboard:passkey-later', '1');
     route('PUT', /wallet-gap-limit$/, () => json(403, { code: 'step-up-required', strong: true, message: 'An email link is not enough for this.' }));
     await start();
     await goTo('wallet');

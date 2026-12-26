@@ -84,9 +84,9 @@ describe('preflight detects', () => {
   const cases = [
     ['a missing binding', (t) => ok(t).replace('binding = "RATES"', 'binding = "RATES2"'), /binding RATES .* missing/],
     ['a missing rate limit', (t) => ok(t).replace('WEBHOOK_REDELIVER_RATE_LIMIT_PER_STORE', 'SOMETHING_ELSE'), /WEBHOOK_REDELIVER_RATE_LIMIT_PER_STORE .* missing/],
-    ['a wrong dead-letter queue', (t) => ok(t).replace('dead_letter_queue = "opentill-webhooks-dlq"', 'dead_letter_queue = "other-dlq"'), /dead_letter_queue/],
-    ['a missing dead-letter queue', (t) => ok(t).replace('dead_letter_queue = "opentill-webhooks-dlq"\n', ''), /dead_letter_queue/],
-    ['a producer queue rename', (t) => ok(t).replace('queue = "opentill-webhooks"\n\n# Webhook', 'queue = "renamed"\n\n# Webhook'), /expected "opentill-webhooks"/],
+    ['a wrong dead-letter queue', (t) => ok(t).replace('dead_letter_queue = "payments-webhooks-dlq"', 'dead_letter_queue = "other-dlq"'), /dead_letter_queue/],
+    ['a missing dead-letter queue', (t) => ok(t).replace('dead_letter_queue = "payments-webhooks-dlq"\n', ''), /dead_letter_queue/],
+    ['a producer queue rename', (t) => ok(t).replace('queue = "payments-webhooks"\n\n# Webhook', 'queue = "renamed"\n\n# Webhook'), /expected "payments-webhooks"/],
     ['max_retries drift', (t) => ok(t).replace('max_retries = 10', 'max_retries = 3'), /max_retries is 3/],
     ['a secret placed in [vars]', (t) => `${ok(t)}\nWALLET_ENC_KEY = "abc"\n`, /secret WALLET_ENC_KEY is set in \[vars\]/],
     ['a missing required var', (t) => ok(t).replace(/^NETWORK = .*$/m, ''), /variable NETWORK/],
@@ -106,9 +106,9 @@ describe('preflight detects', () => {
   }
 
   it('a staging queue name, only when asked for', () => {
-    const { root } = fixture({ toml: (t) => ok(t).replaceAll('opentill-webhooks', 'opentill-staging-webhooks') });
-    assert.ok(errorsOf(root).some((e) => /expected "opentill-webhooks"/.test(e)));
-    assert.deepEqual(checkRepo({ root, queue: 'opentill-staging-webhooks' }).errors, []);
+    const { root } = fixture({ toml: (t) => ok(t).replaceAll('payments-webhooks', 'payments-staging-webhooks') });
+    assert.ok(errorsOf(root).some((e) => /expected "payments-webhooks"/.test(e)));
+    assert.deepEqual(checkRepo({ root, queue: 'payments-staging-webhooks' }).errors, []);
   });
 
   it('a gap in the migrations', () => {

@@ -2,7 +2,7 @@
 // final state, past the late-payment watch, has no confirmed payment, and BOTH
 // chain sources currently report the address empty.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { deriveAddress, parseWallet } from '@opentill/core';
+import { deriveAddress, parseWallet } from '@payments/core';
 import { BIP84_ZPUB_KEY, createHarness, createInvoice, revealAddress, STORE, type Harness } from './harness';
 
 const T0 = Date.UTC(2026, 11, 3, 12, 0, 0);

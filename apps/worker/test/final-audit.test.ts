@@ -10,7 +10,7 @@ import { HDKey } from '@scure/bip32';
 import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { concatBytes } from '@noble/hashes/utils.js';
 import { base64 } from '@scure/base';
-import { legacyMessageHash } from '@opentill/core';
+import { legacyMessageHash } from '@payments/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyDueWalletChanges } from '../src/wallet-change';
 import { ADDR0, createHarness, createInvoice, revealAddress, STORE, type Harness } from './harness';

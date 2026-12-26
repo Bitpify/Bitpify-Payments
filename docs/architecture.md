@@ -1,6 +1,6 @@
 # Architecture
 
-How Opentill is built and why. This is the detailed design text that used to
+How Bitpify Payments is built and why. This is the detailed design text that used to
 live in the README; decisions are recorded in the [ADRs](adr/) and listed in
 [docs/README.md](README.md).
 
@@ -58,7 +58,7 @@ live in the README; decisions are recorded in the [ADRs](adr/) and listed in
   state with an outbox (D1 update, webhook, allocator) that is retried until
   delivered; alarms always re-arm, and a cron reconciler restarts any that
   stopped. Webhooks are BTCPay-compatible (`BTCPay-Sig`) plus a timestamped
-  `Opentill-Sig` (ADR 0009).
+  `Webhook-Sig` (ADR 0009).
 - **Plugin compatible.** A Greenfield-compatible API subset so existing
   e-commerce plugins can talk to it: create and get invoices, payment methods,
   mark status, webhooks. API key permissions use BTCPay's names
@@ -90,7 +90,7 @@ Requires Node 22.12+ (`.nvmrc`).
 ```sh
 npm install
 npm test                         # all workspaces
-npm test -w @opentill/core    # core only
+npm test -w @payments/core    # core only
 npm run typecheck
 npm run build
 npm run dev                      # wrangler dev for apps/worker
@@ -102,7 +102,7 @@ placeholders and missing bindings, and keep [docs/operations.md](operations.md)
 (monitoring, incidents, kill switch) and the
 [integrator guide](integrator-guide.md) at hand. In short: before deploying
 the worker, create the D1 database, KV namespace and queues (including
-`opentill-webhooks-dlq`) and replace the placeholder ids in `apps/worker/wrangler.toml`, then apply
+`payments-webhooks-dlq`) and replace the placeholder ids in `apps/worker/wrangler.toml`, then apply
 `apps/worker/migrations` with `wrangler d1 migrations apply`. Set `NETWORK`
 (`mainnet` or `testnet`; wallets for the other network are refused) and
 `RATE_CURRENCIES` in `[vars]`.
@@ -124,7 +124,7 @@ Upgrading a deployment that already has invoices:
   issued until a payment confirms past the run or the limit is raised, and
   `GET .../wallet-gap-limit` reports `overLimit`, `suggestedLimit` and a
   warning. List all stores near or over their limit with
-  `wrangler d1 execute opentill --remote --file=apps/worker/reports/stores-near-gap-limit.sql`
+  `wrangler d1 execute payments --remote --file=apps/worker/reports/stores-near-gap-limit.sql`
   (REV-25). Raise the gap limit in the wallet first, then `wallet_gap_limit`.
 - New in this release: `CHECKOUT_REVEAL_RATE_LIMIT_PER_STORE` (rate-limit
   namespace 1005) must be bound, and the checkout reveal limits now fail
@@ -179,4 +179,4 @@ rate limited by `INVOICE_LIST_RATE_LIMIT_PER_KEY`). Screenshots: `docs/ui/`.
 
 Third-party fonts (SIL OFL 1.1) are listed in [NOTICE](../NOTICE).
 
-The npm scope is `@opentill/`.
+The npm scope is `@payments/`.

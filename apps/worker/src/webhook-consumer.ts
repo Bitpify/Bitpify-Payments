@@ -2,14 +2,14 @@
 //
 // Each message is one committed invoice event. For every enabled webhook of
 // the store that subscribes to the event type, POST a BTCPay-compatible body
-// signed with `BTCPay-Sig` (and `Opentill-Sig`, WH-01). Every attempt is
+// signed with `BTCPay-Sig` (and `Webhook-Sig`, WH-01). Every attempt is
 // recorded in `webhook_deliveries` under a stable delivery id, so a retried
 // message skips deliveries that already succeeded. A message is acked only
 // when every delivery succeeded (or is permanently impossible, e.g. a refused
 // URL); otherwise it is retried with backoff. Failures are never acked.
 //
 // Ordering (REV-08): delivery is at-least-once and, across retries, not
-// ordered. Every body carries `sequence` (and the `Opentill-Sequence` header):
+// ordered. Every body carries `sequence` (and the `Webhook-Sequence` header):
 // the invoice state version of the event, which only grows. The consumer also
 // skips an event for a (webhook, invoice) once a newer-version event was
 // delivered, so a retried InvoiceProcessing cannot land after InvoiceSettled.
@@ -28,9 +28,9 @@
 // `failed` (which would also hide it from the ordering check); a successful one
 // does mark a `failed` row `delivered`, because the receiver now has the event.
 //
-// Signatures (WH-01, REV-39): `Opentill-Sig` is unchanged and signs the EVENT
+// Signatures (WH-01, REV-39): `Webhook-Sig` is unchanged and signs the EVENT
 // time (`t` is when the transition committed, so on a retry it can be hours
-// old: do not apply a replay window to it). `Opentill-Delivery-Sig` has the
+// old: do not apply a replay window to it). `Webhook-Delivery-Sig` has the
 // same format but `t` is the time of THIS send: apply the replay window there.
 import {
   btcpaySignature,
@@ -39,15 +39,15 @@ import {
   BTCPAY_SIG_HEADER,
   checkWebhookUrl,
   deliveryIdFor,
-  opentillSignature,
+  webhookSignature,
   storeEventBody,
-  OPENTILL_DELIVERY_SIG_HEADER,
-  OPENTILL_SEQUENCE_HEADER,
-  OPENTILL_SIG_HEADER,
+  WEBHOOK_DELIVERY_SIG_HEADER,
+  WEBHOOK_SEQUENCE_HEADER,
+  WEBHOOK_SIG_HEADER,
   parseAllowedPorts,
   webhookBody,
   webhookWants,
-} from '@opentill/core';
+} from '@payments/core';
 import { decryptConfig } from './crypto';
 import { webhookSecretAad, type Env, type WebhookJob } from './env';
 import { logEvent } from './log';
@@ -297,11 +297,11 @@ async function deliverOne(
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        'user-agent': 'Opentill-Webhooks',
+        'user-agent': 'Payments-Webhooks',
         [BTCPAY_SIG_HEADER]: btcpaySignature(secret, body),
-        [OPENTILL_SIG_HEADER]: opentillSignature(secret, timestamp, deliveryId, body),
-        [OPENTILL_DELIVERY_SIG_HEADER]: opentillSignature(secret, sentAt, deliveryId, body),
-        [OPENTILL_SEQUENCE_HEADER]: String(job.version),
+        [WEBHOOK_SIG_HEADER]: webhookSignature(secret, timestamp, deliveryId, body),
+        [WEBHOOK_DELIVERY_SIG_HEADER]: webhookSignature(secret, sentAt, deliveryId, body),
+        [WEBHOOK_SEQUENCE_HEADER]: String(job.version),
       },
       body,
       redirect: 'manual', // never follow redirects (WH-02)

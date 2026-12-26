@@ -4,7 +4,7 @@ Status: **built** (owner chose: Cloudflare only, owners only, shopper receipts o
 
 ## What exists today
 
-Opentill sends email only for merchant sign-in links and security alerts, through one small interface
+Bitpify Payments sends email only for merchant sign-in links and security alerts, through one small interface
 (`EmailSender` in `apps/worker/src/auth/email.ts`) backed by the Cloudflare Email Service `EMAIL` binding and the
 `EMAIL_FROM` variable. Without both, those emails are off. Payments send no email. Shop systems learn about payments
 from webhooks, and merchants from the dashboard.
@@ -50,8 +50,8 @@ message per invoice and kind (idempotent, so a retry never sends twice), with th
 webhooks. A failed or missing sender never blocks or delays settlement; it raises `email.send_failed`.
 
 **Abuse limits.** The shopper address only comes from the merchant or the shop's API call, never from the checkout page,
-and gets at most one receipt per invoice. Per-store daily cap (200) so a leaked API key cannot turn Opentill
-into a mail relay, counted apart for paid mails with receipts, attention mails and expired mails, so none silences another. Plain text only, no tracking pixels, no links other than to Opentill.
+and gets at most one receipt per invoice. Per-store daily cap (200) so a leaked API key cannot turn Bitpify Payments
+into a mail relay, counted apart for paid mails with receipts, attention mails and expired mails, so none silences another. Plain text only, no tracking pixels, no links other than to Bitpify Payments.
 
 **Settings.** A "Notifications" panel in the dashboard settings (owner only, step-up like other sensitive settings, audit
 event `notifications_changed`). Migration 0022 adds the per-store flags. Owners are the only recipients in this round;

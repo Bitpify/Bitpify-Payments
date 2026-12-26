@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createHmac } from 'node:crypto';
-import { btcpaySignature, checkWebhookUrl, parseAllowedPorts, deliveryIdFor, opentillSignature, webhookBody, webhookWants } from '../src/webhooks';
+import { btcpaySignature, checkWebhookUrl, parseAllowedPorts, deliveryIdFor, webhookSignature, webhookBody, webhookWants } from '../src/webhooks';
 
 describe('webhook signatures (CODE-13)', () => {
   it('BTCPay-Sig is sha256=hex(HMAC-SHA256(utf8(secret), body))', () => {
@@ -9,10 +9,10 @@ describe('webhook signatures (CODE-13)', () => {
     expect(btcpaySignature('sëcret', body)).toBe(expected);
   });
 
-  it('Opentill-Sig binds timestamp and delivery id (WH-01)', () => {
-    const sig = opentillSignature('s', 1700000000, 'd1', '{}');
+  it('Webhook-Sig binds timestamp and delivery id (WH-01)', () => {
+    const sig = webhookSignature('s', 1700000000, 'd1', '{}');
     expect(sig).toBe(`t=1700000000,v1=${createHmac('sha256', 's').update('1700000000.d1.{}').digest('hex')}`);
-    expect(opentillSignature('s', 1700000001, 'd1', '{}')).not.toBe(sig);
+    expect(webhookSignature('s', 1700000001, 'd1', '{}')).not.toBe(sig);
   });
 
   it('delivery ids are stable per (event, webhook)', () => {

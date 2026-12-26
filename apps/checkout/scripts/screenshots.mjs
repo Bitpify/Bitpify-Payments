@@ -2,7 +2,7 @@
 // stands in for the worker but sends the worker's real CSP. Needs Chrome: set CHROME_PATH or have
 // `google-chrome` on the PATH. Writes small PNGs to docs/ui/ and FAILS if the page logs a console
 // error or a CSP violation, so it doubles as a strict-CSP smoke test.
-//   npm run build -w @opentill/checkout && node apps/checkout/scripts/screenshots.mjs
+//   npm run build -w @payments/checkout && node apps/checkout/scripts/screenshots.mjs
 import { build } from 'esbuild';
 import { execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';

@@ -89,5 +89,5 @@ export const newFactorHoldMs = (env: Pick<Env, 'NEW_FACTOR_HOLD_HOURS'>): number
 /** Relying party (WebAuthn) and the only origin allowed to send state-changing session requests. */
 export function rp(env: Pick<Env, 'PUBLIC_BASE_URL'>): { id: string; origin: string; name: string } {
   const u = new URL(env.PUBLIC_BASE_URL);
-  return { id: u.hostname, origin: u.origin, name: 'Opentill' };
+  return { id: u.hostname, origin: u.origin, name: 'Bitpify Payments' };
 }

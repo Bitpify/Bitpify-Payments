@@ -1,5 +1,5 @@
 {
-  "name": "@opentill/worker",
+  "name": "@payments/worker",
   "version": "0.0.0",
   "license": "AGPL-3.0-only",
   "private": true,
@@ -13,7 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@opentill/core": "*",
+    "@payments/core": "*",
     "@simplewebauthn/server": "^14.2.0",
     "hono": "^5.0.3"
   },

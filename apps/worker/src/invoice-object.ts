@@ -22,7 +22,7 @@ import {
   type VerifyResult,
   approvalStatus,
   satsToBtc,
-} from '@opentill/core';
+} from '@payments/core';
 import type { IssueErrorCode, RevealContext } from './address-allocator-object';
 import { chainSources } from './chain-sources';
 import { networkOf, type Env } from './env';

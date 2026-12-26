@@ -29,7 +29,7 @@ import {
   type RevealRecord,
   type RunSummary,
   type VerifyResult,
-} from '@opentill/core';
+} from '@payments/core';
 import { decryptConfig } from './crypto';
 import { networkOf, walletAad, type Env } from './env';
 

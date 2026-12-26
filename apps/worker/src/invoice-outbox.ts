@@ -17,7 +17,7 @@ import {
   type LedgerEntry,
   type Network,
   type SingleSourcePolicy,
-} from '@opentill/core';
+} from '@payments/core';
 import type { WebhookJob } from './env';
 
 /** A Settled invoice is watched until every payment has this many agreed confirmations (CODE-11). */

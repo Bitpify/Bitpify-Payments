@@ -1,6 +1,6 @@
 # Security policy
 
-Opentill 1.0 (release candidate) is meant for **capped use**. It has had seven AI-assisted reviews
+Bitpify Payments 1.0 (release candidate) is meant for **capped use**. It has had seven AI-assisted reviews
 (all published in `docs/`) but no independent human audit, and some findings
 are only partly fixed (see the [changelog](CHANGELOG.md#known-limitations)).
 Use hard invoice caps and a wallet account used for nothing else. Reports are
@@ -14,7 +14,7 @@ From `v1.0.0`, the latest 1.x release receives security fixes.
 ## Reporting a vulnerability
 
 Please report privately through **GitHub private vulnerability reporting**:
-[Report a vulnerability](https://github.com/opentill-dev/opentill/security/advisories/new)
+[Report a vulnerability](https://github.com/Bitpify/Bitpify-Payments/security/advisories/new)
 (the repository's **Security** tab). We aim to reply within 7 days.
 Do not open a public issue, discussion or pull request for a security problem.
 

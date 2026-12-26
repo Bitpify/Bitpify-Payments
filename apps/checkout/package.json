@@ -1,5 +1,5 @@
 {
-  "name": "@opentill/checkout",
+  "name": "@payments/checkout",
   "version": "0.0.0",
   "license": "AGPL-3.0-only",
   "private": true,
@@ -14,7 +14,7 @@
     "@fontsource/inter": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/space-grotesk": "^5.3.1",
-    "@opentill/core": "*",
+    "@payments/core": "*",
     "@simplewebauthn/browser": "^14.2.0",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^22.0.0",

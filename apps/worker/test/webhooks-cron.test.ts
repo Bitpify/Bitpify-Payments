@@ -1,7 +1,7 @@
 // Webhook queue consumer and cron jobs (CODE-13, CODE-03).
 import { createHmac } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { deliveryIdFor } from '@opentill/core';
+import { deliveryIdFor } from '@payments/core';
 import { RECONCILE_BATCH, reconcileInvoices, refreshRates, STALE_CHECK_MS } from '../src/cron';
 import type { WebhookJob } from '../src/env';
 import { consumeWebhooks, MAX_DELIVERY_ATTEMPTS, MAX_FAILED_DELIVERIES_PER_WEBHOOK } from '../src/webhook-consumer';
@@ -40,7 +40,7 @@ describe('webhook consumer (CODE-13)', () => {
     expect(messages[0]!.retry).not.toHaveBeenCalled();
     const call = h.webhookCalls[0]!;
     expect(call.headers.get('BTCPay-Sig')).toBe(`sha256=${createHmac('sha256', 'whsec').update(call.body).digest('hex')}`);
-    expect(call.headers.get('Opentill-Sig')).toMatch(/^t=1700000000,v1=[0-9a-f]{64}$/);
+    expect(call.headers.get('Webhook-Sig')).toMatch(/^t=1700000000,v1=[0-9a-f]{64}$/);
     const deliveryId = deliveryIdFor(`${invoiceId}:3:InvoiceSettled`, 'wh1');
     expect(JSON.parse(call.body)).toMatchObject({
       deliveryId, webhookId: 'wh1', type: 'InvoiceSettled', storeId: STORE, invoiceId, metadata: { orderId: 'A1' },
@@ -114,10 +114,10 @@ describe('webhook ordering, dead letters and redelivery (REV-08)', () => {
 
   it('every delivery carries a monotonic sequence (header and body); signatures are unchanged', async () => {
     await consumeWebhooks(batch([job(invoiceId, { eventId: `${invoiceId}:2:InvoiceProcessing`, type: 'InvoiceProcessing', version: 2 }), job(invoiceId)]).batch, h.env);
-    expect(h.webhookCalls.map((c) => c.headers.get('Opentill-Sequence'))).toEqual(['2', '3']);
+    expect(h.webhookCalls.map((c) => c.headers.get('Webhook-Sequence'))).toEqual(['2', '3']);
     for (const call of h.webhookCalls) {
       expect(call.headers.get('BTCPay-Sig')).toBe(`sha256=${createHmac('sha256', 'whsec').update(call.body).digest('hex')}`);
-      expect(JSON.parse(call.body).sequence).toBe(Number(call.headers.get('Opentill-Sequence')));
+      expect(JSON.parse(call.body).sequence).toBe(Number(call.headers.get('Webhook-Sequence')));
     }
   });
 

@@ -13,7 +13,7 @@
 |---|---|
 | `npm run typecheck` (core, worker) | clean |
 | `npm test` | core 233 passed (16 files); worker 115 passed (11 files) |
-| `npm run build -w @opentill/worker` (wrangler dry run) | builds; `HEADER_CHAIN` DO binding and migration `v3` present |
+| `npm run build -w @payments/worker` (wrangler dry run) | builds; `HEADER_CHAIN` DO binding and migration `v3` present |
 | Checkpoint headers re-hashed locally | both hash to the constants in `checkpoints.ts`, meet their own nBits target, share nBits `0x1701f0a3` (difficulty 145,088,938,867,954); 977760 % 2016 = 0; the next retarget is at 979776, 1,376 blocks after the checkpoint |
 | Bitcoin Core `pow_tests.cpp` retarget vectors (4) | all match `retargetBits` (normal, powLimit cap, lower and upper 4x clamp) |
 | `targetToCompact` / `compactToTarget` edge cases (sign bit, exponent <= 3, zero, round trips) | match Core's `GetCompact` / `SetCompact` |

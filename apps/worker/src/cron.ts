@@ -1,5 +1,5 @@
 // Cron jobs (audit CODE-03, CODE-13, DO-02, RATE-01).
-import { combineRates, parseCoinbaseRates, parseMempoolPrices, stripTrailingSlashes, type RateQuotes } from '@opentill/core';
+import { combineRates, parseCoinbaseRates, parseMempoolPrices, stripTrailingSlashes, type RateQuotes } from '@payments/core';
 import type { Env } from './env';
 import { logAlert } from './log';
 import { rateCurrencies } from './store-create';

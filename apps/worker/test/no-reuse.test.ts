@@ -7,7 +7,7 @@
 // REV-32  a 0-conf observation on a skipped address does not advance lastUsedIndex.
 // REV-33  release is idempotent, monotonic and bookkeeping only.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { deriveAddress, parseWallet } from '@opentill/core';
+import { deriveAddress, parseWallet } from '@payments/core';
 import { BIP84_ZPUB_KEY, createHarness, createInvoice, revealAddress, STORE, type Harness } from './harness';
 
 const T0 = Date.UTC(2026, 11, 3, 12, 0, 0);

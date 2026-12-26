@@ -31,7 +31,7 @@ describe.each(pages)('%s', (name) => {
     expect(doc.querySelector('meta[name="referrer"]')!.getAttribute('content')).toBe('no-referrer');
     expect(doc.querySelector('meta[name="robots"]')!.getAttribute('content')).toMatch(/noindex/);
     expect(doc.querySelector('meta[name="color-scheme"]')!.getAttribute('content')).toBe('light dark');
-    expect(doc.querySelector('meta[name="opentill-config"]')).not.toBeNull();
+    expect(doc.querySelector('meta[name="app-config"]')).not.toBeNull();
     expect(doc.querySelector('main')).not.toBeNull();
     expect(doc.querySelectorAll('h1')).toHaveLength(1);
   });

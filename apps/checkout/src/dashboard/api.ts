@@ -3,7 +3,7 @@
 // session-only wallet, API key and activity routes. Every write carries the CSRF token. Two answers are handled
 // here for every screen: 403 step-up-required opens the "confirm it is you" dialog and retries once; 401 means
 // the session ended (idle, signed out elsewhere) and sends the page back to sign-in.
-import type { GreenfieldAdditionalStatus } from '@opentill/core';
+import type { GreenfieldAdditionalStatus } from '@payments/core';
 
 export type MerchantResult<T> =
   | { ok: true; value: T }

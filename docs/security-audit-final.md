@@ -97,7 +97,7 @@ then pay the cancelled wallet. `MAINTENANCE=1` does not stop it; `WALLET_CHANGE_
 | O-10 | Preflight passes dangerous configurations, e.g. `MAINTENANCE="enabled"`, which is treated as off | Fixed (#29, this PR): `MAINTENANCE` and the cap ceiling are checked; preflight now also rejects identical chain sources, observability off, a Turnstile test site key (outside localhost), a bad `PROOF_TX_BUDGET` and auth headers in `[vars]`. `MAINTENANCE` now fails closed: an unrecognised value is on |
 | O-11 | Deployment steps omit the checkout build | Fixed (docs/deployment.md step 6) |
 | O-12 | No key rotation or key-loss tooling (reasoned only) | Fixed (this PR): `scripts/rotate-wallet-key.mjs` with a tested runbook; key loss runbook. `SESSION_PEPPER` rotation was already documented |
-| O-13 | Integrator guide denies the per-store cap and omits `Opentill-Delivery-Sig` | Fixed (docs/integrator-guide.md) |
+| O-13 | Integrator guide denies the per-store cap and omits `Webhook-Delivery-Sig` | Fixed (docs/integrator-guide.md) |
 | O-14 | Licences are compatible; the build strips licence texts and I found no source link in the UI | Fixed (this PR): both pages link to `/source` (redirects to `SOURCE_URL` or upstream); the build ships `LICENSE.txt`, `NOTICE.txt` and `THIRD-PARTY-LICENSES.txt` under `/static/` |
 | O-15 | CI has no real-D1 test, dependency audit or secret scan | Partly (#25, #38, this PR): local D1 migration check; CI runs `npm audit --audit-level=high` and a gitleaks scan of the whole history; actions pinned by commit; `esbuild` declared at the root for `provision.mjs`. Still no test on real (remote) D1 |
 

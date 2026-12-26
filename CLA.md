@@ -1,13 +1,13 @@
-# Opentill Contributor License Agreement (Individual), v1.0
+# Bitpify Payments Contributor License Agreement (Individual), v1.0
 
 > DRAFT, pending legal review.
 
-Thank you for contributing to Opentill. This agreement lets the project accept your contribution while you keep your copyright. Please read it before submitting a pull request.
+Thank you for contributing to Bitpify Payments. This agreement lets the project accept your contribution while you keep your copyright. Please read it before submitting a pull request.
 
 This Contributor License Agreement ("Agreement") is between you ("You") and MrCryptHODL, together with any successor under section 9 (the "Maintainer").
 
 ## 1. Definitions
-- "Project" means the software currently named Opentill, with its documentation and related materials, maintained by the Maintainer at https://github.com/opentill-dev/opentill. It remains the Project if it is renamed or moved to another repository or organization, and references in this Agreement to Opentill cover any later name.
+- "Project" means the software currently named Bitpify Payments, with its documentation and related materials, maintained by the Maintainer at https://github.com/Bitpify/Bitpify-Payments. It remains the Project if it is renamed or moved to another repository or organization, and references in this Agreement to Bitpify Payments cover any later name.
 - "Contribution" means any original work of authorship, including changes or additions to existing work, that You intentionally submit to the Maintainer for inclusion in the Project, by pull request, patch, issue, comment or any other means.
 - "Submit" means any form of communication sent to the Maintainer or its repositories, issue trackers or mailing lists for the purpose of discussing or improving the Project.
 
@@ -37,7 +37,7 @@ You keep copyright in Your Contributions. Apart from the licenses in sections 3 
 ## 7. Your promises
 You confirm that:
 (a) each Contribution is Your original work, and You have the legal right to grant the licenses above;
-(b) if Your employer or another party has rights in Your Contributions, You have its permission to contribute them under this Agreement, or it has signed the Opentill Corporate CLA;
+(b) if Your employer or another party has rights in Your Contributions, You have its permission to contribute them under this Agreement, or it has signed the Bitpify Payments Corporate CLA;
 (c) You will clearly identify any third-party material in a Contribution, together with its license, and will not submit it as Your own; and
 (d) to Your knowledge, no Contribution infringes the rights of any third party; and
 (e) You are at least 18 years old, or otherwise have the legal capacity to enter into this Agreement.
@@ -66,14 +66,14 @@ Your GitHub username, the date and the pull request are recorded in a public fil
 
 ---
 
-# Opentill Corporate Contributor License Agreement, v1.0
+# Bitpify Payments Corporate Contributor License Agreement, v1.0
 
 This Corporate CLA is between [COMPANY LEGAL NAME], with its registered office at [COMPANY ADDRESS] (the "Company"), and MrCryptHODL, together with any successor under section 9 of the Individual CLA (the "Maintainer").
 
-1. The Company grants the licenses, and makes the promises, in sections 3, 4 and 7 of the Opentill Individual CLA v1.0 (section 7(e) applying to the person who signs for it), and section 13 applies, for all Contributions that its Designated Employees submit to the Project. The Individual CLA's definitions apply.
+1. The Company grants the licenses, and makes the promises, in sections 3, 4 and 7 of the Bitpify Payments Individual CLA v1.0 (section 7(e) applying to the person who signs for it), and section 13 applies, for all Contributions that its Designated Employees submit to the Project. The Individual CLA's definitions apply.
 2. Sections 2 (identity), 5 (fairness pledge), 9 (transfer) and 11 (governing law) of the Individual CLA apply to this Agreement.
 3. "Designated Employees" are the people listed in Schedule A. The Company will notify the Maintainer when a person joins or leaves the list. Each Designated Employee must also sign the Individual CLA on GitHub.
-4. The Company confirms that the person signing below is authorised to bind it. A signed copy is sent to legal@opentill.dev.
+4. The Company confirms that the person signing below is authorised to bind it. A signed copy is sent to legal@bitpify.com.
 
 Signed for the Company: Name [ ], Title [ ], Date [ ], Signature [ ]
 Schedule A, Designated Employees: Name, GitHub username, email

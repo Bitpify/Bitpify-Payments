@@ -1,6 +1,6 @@
 // Light / dark / auto choice for the dashboard, remembered in this browser only.
 export type ThemeChoice = 'light' | 'dark' | 'system';
-export const THEME_KEY = 'opentill-theme';
+export const THEME_KEY = 'pay-theme';
 
 export function readTheme(storage?: Pick<Storage, 'getItem'>): ThemeChoice {
   try {

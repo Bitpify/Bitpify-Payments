@@ -15,7 +15,7 @@ import {
   type Network,
   type RestoreReport,
   type SyncResult,
-} from '@opentill/core';
+} from '@payments/core';
 import { networkOf, type Env } from './env';
 import { chainSources } from './chain-sources';
 import { logAlert } from './log';

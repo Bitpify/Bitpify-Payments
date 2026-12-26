@@ -1,11 +1,11 @@
 # Integrator guide
 
-For merchants and developers connecting a shop, POS or plugin to an Opentill
+For merchants and developers connecting a shop, POS or plugin to a Bitpify Payments
 deployment. The API is a **subset of BTCPay Server's Greenfield API**, so
 BTCPay-style plugins mostly work, with the differences listed below. Operators
 see [deployment.md](deployment.md) and [operations.md](operations.md).
 
-Opentill is **watch-only and on-chain only** (v0): it never holds funds or
+Bitpify Payments is **watch-only and on-chain only** (v0): it never holds funds or
 spending keys, so refunds and payouts are done from your own wallet, and
 Lightning is not available. Everything below is derived from the code at
 `574de6e`.
@@ -14,7 +14,7 @@ Conventions: `$BASE` is the deployment's public URL, `$STORE` your store id,
 `$KEY` an API key. Errors are JSON `{ "code": "...", "message": "..." }`.
 A request body may be up to 64 KB (`413 payload-too-large`).
 
-**Code samples licence.** Opentill is AGPL-3.0-only. You may also use the code
+**Code samples licence.** Bitpify Payments is AGPL-3.0-only. You may also use the code
 samples in this guide under the Zero-Clause BSD licence, so you can copy them
 into your own software without conditions:
 
@@ -307,7 +307,7 @@ human on them:
 
 Their body has the same envelope (`deliveryId`, `webhookId`, `originalDeliveryId`,
 `isRedelivery`, `type`, `timestamp`, `storeId`) and the fields above, no
-`invoiceId`, `metadata` or `sequence` (the `Opentill-Sequence` header is `0`).
+`invoiceId`, `metadata` or `sequence` (the `Webhook-Sequence` header is `0`).
 Signatures are the same. If your plugin checks addresses against the merchant's
 descriptor (ADDR-02), `StoreWalletChangeApplied` is the moment to ask the
 merchant for the new one; until then the old wallet's addresses keep coming.
@@ -349,14 +349,14 @@ amount in BTC and empty `metadata`, and the creation time of the rebuild, so mat
 | Header | Value |
 |---|---|
 | `BTCPay-Sig` | `sha256=<hex HMAC-SHA256(secret, body)>`, BTCPay's format, over the raw body |
-| `Opentill-Sig` | `t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<deliveryId>.<body>")>` |
-| `Opentill-Sequence` | the same number as `sequence` in the body |
-| `Content-Type` | `application/json`; `User-Agent: Opentill-Webhooks` |
+| `Webhook-Sig` | `t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<deliveryId>.<body>")>` |
+| `Webhook-Sequence` | the same number as `sequence` in the body |
+| `Content-Type` | `application/json`; `User-Agent: Payments-Webhooks` |
 
 The key is the secret's UTF-8 bytes (not hex-decoded). The body is the **raw
 request body, byte for byte**: do not parse and re-serialize before checking. In
-`Opentill-Sig`, `t` equals the body's `timestamp`, and `deliveryId` is the one in
-the body. Compare in constant time. Prefer `Opentill-Sig` (it binds the
+`Webhook-Sig`, `t` equals the body's `timestamp`, and `deliveryId` is the one in
+the body. Compare in constant time. Prefer `Webhook-Sig` (it binds the
 timestamp and delivery id); `BTCPay-Sig` exists for plugin compatibility.
 
 **Replay window.** Because `t` is the event's commit time, a delivery retried
@@ -383,10 +383,10 @@ const safeEqual = (a: string, b: string): boolean => {
 };
 
 /** `rawBody` must be the exact bytes received (use express.raw(), not express.json()). */
-export function verifyOpentill(secret: string, rawBody: Buffer, headers: Record<string, string | undefined>) {
-  const sig = headers['opentill-sig'];
+export function verifyWebhook(secret: string, rawBody: Buffer, headers: Record<string, string | undefined>) {
+  const sig = headers['webhook-sig'];
   const m = sig && /^t=(\d+),v1=([0-9a-f]{64})$/.exec(sig);
-  if (!m) return { ok: false as const, reason: 'missing or malformed Opentill-Sig' };
+  if (!m) return { ok: false as const, reason: 'missing or malformed Webhook-Sig' };
   const [, t, v1] = m;
   const body = JSON.parse(rawBody.toString('utf8')); // parse only for the delivery id; the MAC covers the raw bytes
   const expected = hmacHex(secret, `${t}.${body.deliveryId}.${rawBody.toString('utf8')}`);
@@ -402,7 +402,7 @@ export function verifyBtcpaySig(secret: string, rawBody: Buffer, header: string 
 }
 
 // Express: app.post('/hook', express.raw({ type: 'application/json' }), (req, res) => {
-//   const r = verifyOpentill(SECRET, req.body, req.headers as Record<string, string>);
+//   const r = verifyWebhook(SECRET, req.body, req.headers as Record<string, string>);
 //   if (!r.ok) return res.status(400).send(r.reason);
 //   handle(r.body);            // see "Ordering and de-duplication"
 //   res.sendStatus(200);       // 2xx only after you have durably recorded the event
@@ -419,12 +419,12 @@ MAX_AGE_SECONDS = 6 * 3600
 def _mac(secret: str, data: bytes) -> str:
     return hmac.new(secret.encode("utf-8"), data, hashlib.sha256).hexdigest()
 
-def verify_opentill(secret: str, raw_body: bytes, headers: dict):
+def verify_webhook(secret: str, raw_body: bytes, headers: dict):
     """raw_body: the exact bytes received (Flask: request.get_data(); not request.json)."""
-    sig = headers.get("Opentill-Sig", "")
+    sig = headers.get("Webhook-Sig", "")
     m = re.fullmatch(r"t=(\d+),v1=([0-9a-f]{64})", sig)
     if not m:
-        return None, "missing or malformed Opentill-Sig"
+        return None, "missing or malformed Webhook-Sig"
     t, v1 = m.group(1), m.group(2)
     body = json.loads(raw_body)
     signed = f"{t}.{body['deliveryId']}.".encode("utf-8") + raw_body
@@ -440,7 +440,7 @@ def verify_btcpay_sig(secret: str, raw_body: bytes, header: str) -> bool:
 # Flask:
 # @app.post("/hook")
 # def hook():
-#     body, err = verify_opentill(SECRET, request.get_data(), request.headers)
+#     body, err = verify_webhook(SECRET, request.get_data(), request.headers)
 #     if err: return err, 400
 #     record_and_enqueue(body)   # then return 2xx
 #     return "", 200
@@ -455,7 +455,7 @@ staging before trusting them.
 Delivery is **at-least-once** and not strictly ordered across retries.
 
 - De-duplicate on `deliveryId` (stable for one event and one webhook, so a retry reuses it; a merchant redelivery uses a new id and sets `originalDeliveryId`).
-- Per invoice, **apply only the event with the highest `sequence` you have seen** (or the `Opentill-Sequence` header) and ignore lower ones. Opentill already skips an older event once a newer one was delivered, but deliveries in flight can still cross.
+- Per invoice, **apply only the event with the highest `sequence` you have seen** (or the `Webhook-Sequence` header) and ignore lower ones. Bitpify Payments already skips an older event once a newer one was delivered, but deliveries in flight can still cross.
 - When in doubt, **re-fetch the invoice** (`GET .../invoices/:id`): its state is current even while webhooks lag. Do your fulfilment off the fetched state, not off the payload alone.
 - Acknowledge with 2xx only after you have recorded the event; any other status, a timeout or a connection error is retried.
 
@@ -506,7 +506,7 @@ state machine's name.
 - A **Settled** invoice is still watched to 6 confirmations (at most 14 days). If its payment disappears or falls below the minimum it becomes `Invalid`; if its block leaves the best chain it becomes `Expired/PaymentReorged` for review. Releasing goods only after a longer wait or for lower-value orders is your risk call; both sources and a local proof of work back every settlement.
 - An invoice is **not** expired while the chain sources are down or disagree: it stays `New` past its expiry until they agree. If they still cannot 24 hours after expiry it becomes `Expired` anyway (`InvoiceExpired`, with a `verificationNote` on the invoice): check the address yourself before cancelling the order; a payment proven later is still recorded, for review. A payment first seen unconfirmed never settles on its own once 2 hours have passed since expiry.
 - Marking an invoice in the dashboard needs a passkey or recovery-code confirmation and emails the owners; API keys are unaffected.
-- Replay protection: apply your time window to `Opentill-Delivery-Sig` ([launch-controls.md](launch-controls.md#signatures-and-the-replay-window)), not to `Opentill-Sig`.
+- Replay protection: apply your time window to `Webhook-Delivery-Sig` ([launch-controls.md](launch-controls.md#signatures-and-the-replay-window)), not to `Webhook-Sig`.
 - Timings: a late payment is watched for 24 hours after expiry; a seen-but-unconfirmed payment gets 2 hours after expiry, then goes to review.
 
 ## 7. Errors, the generic public 429 and rate limits

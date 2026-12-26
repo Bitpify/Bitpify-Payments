@@ -74,7 +74,7 @@ leaked API key, write access to D1, and a merchant who simply lost the old walle
   store before or its first address is on any invoice.
 - **Change** (store with an active wallet):
   1. Owner + step-up files the new wallet. The answer is a one-line challenge:
-     `Opentill wallet change | host <host> | store <id> | new first address <addr> | new wallet <fingerprint> | request <id> | valid until <UTC>`.
+     `Bitpify Payments wallet change | host <host> | store <id> | new first address <addr> | new wallet <fingerprint> | request <id> | valid until <UTC>`.
      Every owner is emailed and the store's webhooks receive `StoreWalletChangeRequested`.
   2. Approval within 24 hours by EITHER a signature of that exact text by the **old** wallet's first receive
      address, OR (the old wallet cannot sign) a fresh **strong** step-up plus a link sent to the requesting owner's

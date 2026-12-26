@@ -13,7 +13,7 @@
 // - `/limits`: the per-store invoice cap (canviewstoresettings / canmodifystoresettings).
 // - `/checkout-redirects`: the sites a shopper may be sent back to after paying (ADDR-04), dashboard only.
 // - `/webhooks`: create, list, read, update and disable webhooks, with the same URL validation as delivery.
-import { APPROVAL_HOLD_HOURS, checkWebhookUrl, MAX_REDIRECT_ORIGINS, parseAllowedPorts, parseRedirectOrigins, STORE_EVENT_TYPES } from '@opentill/core';
+import { APPROVAL_HOLD_HOURS, checkWebhookUrl, MAX_REDIRECT_ORIGINS, parseAllowedPorts, parseRedirectOrigins, STORE_EVENT_TYPES } from '@payments/core';
 import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { audit } from './auth/audit';
 import { rp } from './auth/config';
@@ -612,7 +612,7 @@ storeAdmin.post('/stores/:storeId/webhooks', requirePermission(Policies.CanModif
     .run();
   await audit(c.env, { action: 'webhook_created', storeId, ...actorFields(c), ip: c.req.header('CF-Connecting-IP'), detail: { webhookId: id, host: hostOf(url!), events, enabled } });
   await notifyWebhookChange(c, storeId, 'created', [`Host: ${hostOf(url!)}`, `Events: ${events.join(', ')}`, `Enabled: ${enabled ? 'yes' : 'no'}`]);
-  // The secret is shown once and never stored in the clear: the receiver verifies BTCPay-Sig / Opentill-Sig with it.
+  // The secret is shown once and never stored in the clear: the receiver verifies BTCPay-Sig / Webhook-Sig with it.
   return c.json({ id, url, enabled, events, createdAt: now, secret, ...(enabled ? {} : { warning: DISABLED_WARNING }) });
 });
 

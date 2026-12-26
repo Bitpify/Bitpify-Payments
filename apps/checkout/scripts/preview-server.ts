@@ -64,7 +64,7 @@ export function startPreview(dist: string, network: 'mainnet' | 'testnet' = 'mai
       return json(200, { title: 'Deposit for order 1042', description: 'Custom oak shelf, 50% up front.', amount: path.includes('f0000000-0000-4000-8000-000000000002') ? null : '120.00', currency: 'USD', status: 'open', storeName: 'Corner Shop', color: '#c85a14' });
     }
     if (path.startsWith('/i/') || path === '/dashboard' || path.startsWith('/shop/') || path.startsWith('/pay/')) {
-      const html = readFileSync(join(dist, path === '/dashboard' ? 'dashboard.html' : path.startsWith('/shop/') ? 'shop.html' : path.startsWith('/pay/') ? 'pay.html' : 'checkout.html'), 'utf8').replace('__OPENTILL_CONFIG__', attr);
+      const html = readFileSync(join(dist, path === '/dashboard' ? 'dashboard.html' : path.startsWith('/shop/') ? 'shop.html' : path.startsWith('/pay/') ? 'pay.html' : 'checkout.html'), 'utf8').replace('__APP_CONFIG__', attr);
       return send(200, html, PAGE_HEADERS as Record<string, string>);
     }
     if (path.startsWith('/static/')) {
@@ -119,7 +119,7 @@ const session = (scenario: Scenario) => ({
   features: { email: true, walletConnect: true, walletChange: true },
   ...(scenario === 'new-factor' ? { newFactorHoldUntil: Date.now() + 40 * 3_600_000, newFactorHoldHours: 72 } : {}),
 });
-const CHALLENGE = `Opentill wallet change | host pay.example.com | store store-1 | new first address ${NEW_FIRST} | new wallet 9f8e7d6c5b4a3921 | request 6d1f0c2a-8b47-4e5d-9a31-27c4f0e8b915 | valid until 2026-12-04T14:21:00Z`;
+const CHALLENGE = `Bitpify Payments wallet change | host pay.example.com | store store-1 | new first address ${NEW_FIRST} | new wallet 9f8e7d6c5b4a3921 | request 6d1f0c2a-8b47-4e5d-9a31-27c4f0e8b915 | valid until 2026-12-04T14:21:00Z`;
 function walletState(scenario: Scenario) {
   const wallet = { id: 'w1', scriptType: 'p2wpkh', firstAddress: WALLET_FIRST, fingerprint: '1a2b3c4d5e6f7a8b', origin: "a1b2c3d4/84'/0'/0'", createdAt: NOW_MS - 40 * 86_400_000 };
   const base = { features: { connect: true, change: true, email: true }, cooldownHours: 72, emailCooldownHours: 168, network: 'mainnet' };

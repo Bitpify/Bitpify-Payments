@@ -1,6 +1,6 @@
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import { bip21, newInvoice, parseInvoiceRequest, parseStoredRate, priceInSats, redirectOriginAllowed, satsToBtc } from '@opentill/core';
+import { bip21, newInvoice, parseInvoiceRequest, parseStoredRate, priceInSats, redirectOriginAllowed, satsToBtc } from '@payments/core';
 import { authRoutes } from './auth/routes';
 import type { AppEnv } from './auth/session';
 import { sha256Hex } from './crypto';

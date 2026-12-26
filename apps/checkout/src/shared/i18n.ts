@@ -3,7 +3,7 @@
 
 const en = {
   // The product name: this is the only place it is written (BRAND in brand.ts reads it).
-  'brand.name': 'Opentill',
+  'brand.name': 'Bitpify Payments',
 
   'page.title': 'Pay with bitcoin',
   'page.titleStatus': '{status} - Pay with bitcoin',

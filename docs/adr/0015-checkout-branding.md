@@ -11,5 +11,5 @@ Merchants want the payment page to look like their shop. The page is public (an 
 - Only an owner changes it (`PUT /stores/:id/branding`, dashboard session with a recent step-up; an API key is refused) and every change is audited as `branding_changed`.
 
 ## Consequences
-- No new third-party origin and no new script. A merchant can show any name, logo and colour on their own checkout; the footer ("Non-custodial checkout by Opentill", source link) and the address and amount are not themable.
+- No new third-party origin and no new script. A merchant can show any name, logo and colour on their own checkout; the footer ("Non-custodial checkout by Bitpify Payments", source link) and the address and amount are not themable.
 - The status response grows by the store name and colour only; the logo is fetched once and cached for five minutes.

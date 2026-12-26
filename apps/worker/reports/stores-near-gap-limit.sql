@@ -1,7 +1,7 @@
 -- Read-only report: stores whose run of issued, unconfirmed addresses is at or
 -- past 50% of their wallet gap limit (ADR 0005, REV-25, REV-30). Run it once
 -- after migrating to 0011, and again whenever an alert fires:
---   wrangler d1 execute opentill --remote --file=reports/stores-near-gap-limit.sql
+--   wrangler d1 execute payments --remote --file=reports/stores-near-gap-limit.sql
 --
 -- run = next_index - (last confirmed index + 1): the addresses the merchant's
 -- wallet has to scan. Released and abandoned addresses count, because addresses

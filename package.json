@@ -1,5 +1,5 @@
 {
-  "name": "opentill",
+  "name": "bitpify-payments",
   "private": true,
   "version": "0.0.0",
   "license": "AGPL-3.0-only",
@@ -13,7 +13,7 @@
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present && npm run test:scripts",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "dev": "npm run dev -w @opentill/worker",
+    "dev": "npm run dev -w @payments/worker",
     "test:scripts": "node --test scripts/preflight.test.mjs scripts/claude-review-guard.test.mjs",
     "check:migrations": "node scripts/check-d1-migrations.mjs",
     "preflight": "node scripts/preflight.mjs",

@@ -1,6 +1,6 @@
 # Deployment runbook
 
-How to deploy Opentill to Cloudflare Workers and go live with real money in
+How to deploy Bitpify Payments to Cloudflare Workers and go live with real money in
 stages. Day-to-day operation (monitoring, incidents, backups, the kill switch)
 is in [operations.md](operations.md); merchants and integrators read
 [integrator-guide.md](integrator-guide.md).
@@ -74,10 +74,10 @@ resources, section 9). Names are the ones in `wrangler.toml`.
 
 | Resource | Binding / name | Created by | Where it is used |
 |---|---|---|---|
-| D1 database | `DB`, database `opentill`, `migrations_dir = "migrations"` | `wrangler d1 create opentill`, then paste `database_id` | users, stores, API keys, wallets, invoices, webhooks, deliveries |
+| D1 database | `DB`, database `payments`, `migrations_dir = "migrations"` | `wrangler d1 create payments`, then paste `database_id` | users, stores, API keys, wallets, invoices, webhooks, deliveries |
 | KV namespace | `RATES` | `wrangler kv namespace create RATES`, paste `id` | fiat rates `rate:BTC_<CUR>` written by the cron |
-| Queue (producer + consumer) | `WEBHOOKS` -> `opentill-webhooks` | `wrangler queues create opentill-webhooks` | one job per committed invoice event |
-| Dead-letter queue | `opentill-webhooks-dlq` | `wrangler queues create opentill-webhooks-dlq` **before** deploying the consumer | messages that exhausted `max_retries = 10` |
+| Queue (producer + consumer) | `WEBHOOKS` -> `payments-webhooks` | `wrangler queues create payments-webhooks` | one job per committed invoice event |
+| Dead-letter queue | `payments-webhooks-dlq` | `wrangler queues create payments-webhooks-dlq` **before** deploying the consumer | messages that exhausted `max_retries = 10` |
 | Rate limits | the `[[ratelimits]]` blocks, below | in `wrangler.toml` only, nothing to create | see below |
 | Durable Objects | `INVOICE` / `InvoiceObject`, `ALLOCATOR` / `AddressAllocatorObject`, `HEADER_CHAIN` / `HeaderChainObject` | by `wrangler deploy` through `[[migrations]]` | see below |
 | Cron trigger | `*/5 * * * *` | `[triggers] crons` in `wrangler.toml` | rates, header-chain alarm, invoice reconciler |
@@ -85,10 +85,10 @@ resources, section 9). Names are the ones in `wrangler.toml`.
 
 ```sh
 cd apps/worker
-npx wrangler d1 create opentill                  # prints database_id
+npx wrangler d1 create payments                  # prints database_id
 npx wrangler kv namespace create RATES           # prints id  (older wrangler: "kv:namespace")
-npx wrangler queues create opentill-webhooks
-npx wrangler queues create opentill-webhooks-dlq
+npx wrangler queues create payments-webhooks
+npx wrangler queues create payments-webhooks-dlq
 ```
 
 Edit `apps/worker/wrangler.toml`: replace `database_id` and the KV `id`,
@@ -179,7 +179,7 @@ Local development uses `apps/worker/.dev.vars` (git-ignored; check
 | `NEW_FACTOR_HOLD_HOURS` | no | `"72"` | Hours a new passkey or recovery-code set is held before it can confirm a wallet change request or its email approval, remove a passkey or replace an existing recovery-code set (the first set is not held; ADR 0011, amendment 2). Minimum 24, maximum 720: a lower or non-numeric value is refused (72 is used), a higher one is capped at 720, and `npm run preflight` errors on both. The same time is the life of the "this was not me" links in the alert mails. |
 | `WALLET_CHANGE_REQUESTS_ENABLED` | no | unset (commented) | Kill switch for wallet connect and change from the dashboard. `"false"` turns both off (501). Unset or `"true"`: on while `SESSION_PEPPER` and `TURNSTILE_SECRET` are set; a change also needs email. |
 | `STORE_CREATION_ENABLED` | no | unset (commented) | Whether an owner can add another store from the dashboard (ADR 0018), up to 10. `"false"`: only the operator creates stores. **If you host stores for other people, decide this before you deploy.** |
-| `EMAIL_FROM` | with `EMAIL` | `"Opentill <no-reply@pay.example.com>"` | Sender for the `EMAIL` binding, on a domain onboarded to Cloudflare Email Service. Preflight errors if the binding exists without it. |
+| `EMAIL_FROM` | with `EMAIL` | `"Bitpify Payments <no-reply@pay.example.com>"` | Sender for the `EMAIL` binding, on a domain onboarded to Cloudflare Email Service. Preflight errors if the binding exists without it. |
 | `RATE_CURRENCIES` | no | `"USD,EUR,GBP,CAD,CHF,AUD,JPY"` (code default `USD,EUR`) | Fiat codes the cron prices. BTC and SATS invoices need no rate. |
 | `COINBASE_URL` | no | `https://api.coinbase.com` | Second rate source. |
 | `HEADER_SYNC_BATCH` | no | `"20"` (commented out in the file) | Headers per sync run, 1 to 200. Free plan: 10 or less. |
@@ -322,8 +322,8 @@ For a database that has real data and is moving from a pre-0007 schema (0007,
 
    ```sh
    cd apps/worker
-   npx wrangler d1 export opentill --remote --output ../../backup-$(date -u +%Y%m%dT%H%M%SZ).sql
-   npx wrangler d1 time-travel info opentill          # note the bookmark / timestamp (verify flags)
+   npx wrangler d1 export payments --remote --output ../../backup-$(date -u +%Y%m%dT%H%M%SZ).sql
+   npx wrangler d1 time-travel info payments          # note the bookmark / timestamp (verify flags)
    ```
 
    `d1 export` writes schema and data as SQL **(verify: the database may be
@@ -332,7 +332,7 @@ For a database that has real data and is moving from a pre-0007 schema (0007,
 4. **Record the stores' current limits** (these become the 0007 values):
 
    ```sh
-   npx wrangler d1 execute opentill --remote --command \
+   npx wrangler d1 execute payments --remote --command \
      "SELECT id, gap_window FROM stores"
    ```
 
@@ -376,7 +376,7 @@ also prints a **one-time invite link** (24 h, single use, stored as its HMAC) fo
 ```sh
 WALLET_ENC_KEY=... SESSION_PEPPER=... PUBLIC_BASE_URL=https://pay.yourdomain \
   node scripts/provision.mjs --email owner@shop.example --store-name "Corner Shop" > provision.sql
-npx wrangler d1 execute opentill --remote --file provision.sql      # from apps/worker
+npx wrangler d1 execute payments --remote --file provision.sql      # from apps/worker
 ```
 
 Send the invite link over a channel you trust. Opening it signs the owner in; the dashboard then asks for a
@@ -384,7 +384,7 @@ passkey, and the owner connects the wallet (Wallet screen: paste, compare the fi
 the plugin's API key (Settings, API keys). `--store-id <id> --email <new user> --role viewer` adds a read-only
 member. The hand-written SQL below remains a reference for what the script writes.
 
-Run these with `wrangler d1 execute opentill --remote --command` or `--file`.
+Run these with `wrangler d1 execute payments --remote --command` or `--file`.
 Keep the exact column list: it is what the schema requires today. Every new user also needs a row in
 `memberships (user_id, store_id, role, created_at)` with role `owner` or `viewer`.
 
@@ -462,7 +462,7 @@ Order, for a first deployment:
 5. `npm run preflight` must pass with **no errors**. Read the warnings.
 6. Build and dry run: `npm run build` (builds the checkout and dashboard assets, then `wrangler deploy --dry-run`); it should list all bindings. **Run it before every deploy**: the Worker ships whatever is in `apps/checkout/dist`.
 7. `npx wrangler d1 migrations apply DB --remote`.
-8. `npm run deploy -w @opentill/worker` (or `npx wrangler deploy` in `apps/worker`). This applies DO tags `v1` to `v3`, attaches the queue consumer and DLQ, and installs the cron.
+8. `npm run deploy -w @payments/worker` (or `npx wrangler deploy` in `apps/worker`). This applies DO tags `v1` to `v3`, attaches the queue consumer and DLQ, and installs the cron.
 9. Point `PUBLIC_BASE_URL`'s hostname at the Worker (custom domain or route in the dashboard; `wrangler.toml` has no `routes`, so this is a dashboard step **(or add a routes block; not tested here)**).
 10. Provision the first store (section 6).
 11. Verify (below). Only then put it in front of anyone.
@@ -503,7 +503,7 @@ that row first.
    1. `POST /api/v1/stores/$STORE/invoices` with `{"amount":"0.00005","currency":"BTC"}` returns an invoice with `derivationIndex: null` (no address yet, ADR 0008).
    2. Reveal: `POST /checkout/<invoiceId>/onchain` with a valid Turnstile token (header `cf-turnstile-response`). Expect `address`, `bip21`. **Compare the address with the wallet's address at that index.**
    3. Pay from a separate wallet. Poll `GET .../invoices/<id>`: `New`, then `Processing` while the payment is seen and confirming (both sources must agree), then `Settled` once `required_confirmations` is reached and the local proof verifies.
-   4. Webhook receiver got `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceSettled` with increasing `Opentill-Sequence`, and both signatures verified.
+   4. Webhook receiver got `InvoiceReceivedPayment`, `InvoiceProcessing`, `InvoiceSettled` with increasing `Webhook-Sequence`, and both signatures verified.
    5. `GET .../webhooks/<id>/deliveries` shows `delivered` counts; no `failed`.
    6. Let one invoice expire unpaid; confirm `Expired` and no leftover alert.
 6. **Failure drills** on staging before mainnet: a receiver that returns 500 (retries, then DLQ, `/health/webhooks` turns 503 and the monitor notifies, then `redeliver` turns it green), the kill switch, and a restore from `d1 export`.
@@ -536,9 +536,9 @@ cp apps/worker/wrangler.toml apps/worker/wrangler.staging.toml
 
 Edit the copy:
 
-- `name = "opentill-staging"`.
-- Its own D1 (`opentill-staging`), KV, and queues
-  (`opentill-staging-webhooks` and `opentill-staging-webhooks-dlq`; update
+- `name = "payments-staging"`.
+- Its own D1 (`payments-staging`), KV, and queues
+  (`payments-staging-webhooks` and `payments-staging-webhooks-dlq`; update
   `[[queues.producers]]` and the consumer, including `dead_letter_queue`).
 - **Different** `namespace_id`s for every `[[ratelimits]]` block (for example 2001 upward).
 - Its own Turnstile widget on the staging hostname, and its own `PUBLIC_BASE_URL`, `TURNSTILE_SITE_KEY`.
@@ -549,7 +549,7 @@ Edit the copy:
 Check and deploy it:
 
 ```sh
-npm run preflight -- --config apps/worker/wrangler.staging.toml --queue opentill-staging-webhooks
+npm run preflight -- --config apps/worker/wrangler.staging.toml --queue payments-staging-webhooks
 cd apps/worker
 npx wrangler d1 migrations apply DB --remote -c wrangler.staging.toml
 npx wrangler deploy -c wrangler.staging.toml

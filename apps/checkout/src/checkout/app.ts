@@ -62,10 +62,10 @@ export function browserDeps(doc: Document = document): Deps {
   };
 }
 
-/** Read the page config the worker put in <meta name="opentill-config">. */
+/** Read the page config the worker put in <meta name="app-config">. */
 export function readConfig(doc: Document): CheckoutConfig | undefined {
   try {
-    const raw = doc.querySelector('meta[name="opentill-config"]')?.getAttribute('content');
+    const raw = doc.querySelector('meta[name="app-config"]')?.getAttribute('content');
     const c = JSON.parse(raw ?? '') as { network?: unknown; turnstileSiteKey?: unknown };
     const network = parseNetwork(c.network);
     if (!network || !isSiteKeyConfigured(c.turnstileSiteKey)) return undefined;
@@ -674,7 +674,7 @@ export class CheckoutApp {
 
   // --- Reload without a second bot check -----------------------------------------------
   private key(): string {
-    return `opentill:revealed:${this.invoiceId}`;
+    return `pay:revealed:${this.invoiceId}`;
   }
 
   private rememberPayment(): void {

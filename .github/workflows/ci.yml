@@ -27,9 +27,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test -w @opentill/core
-      - run: npm test -w @opentill/worker
-      - run: npm test -w @opentill/checkout
+      - run: npm test -w @payments/core
+      - run: npm test -w @payments/worker
+      - run: npm test -w @payments/checkout
       - run: npm run test:scripts
       # The migrations on wrangler's local D1: node:sqlite accepts SQL that D1 refuses.
       - run: npm run check:migrations
