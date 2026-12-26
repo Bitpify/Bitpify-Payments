@@ -6,6 +6,7 @@
 import { decryptConfig, encryptConfig, sha256Hex } from './crypto';
 import { networkOf, walletAad, type Env } from './env';
 import type { ChainStatus } from './header-chain-object';
+import { parseStoredRate } from '@payments/core';
 import { parseProbe, SOURCE_PROBE_KEY, sourceAlert } from './source-probe';
 import { invoiceCapCeilingInvalid } from './launch-controls';
 import { isLocalBaseUrl, isTurnstileTestSecret } from './turnstile';
@@ -61,9 +62,33 @@ export function webhookHealth(env: Env, now: number = Date.now()): Promise<Answe
   return cachedRead('webhooks', now, async () => (await env.DB.prepare(WEBHOOK_ALERT_SQL).bind(now - WEBHOOK_ALERT_WINDOW_MS).first()) !== null);
 }
 
-/** Whether a chain source keeps failing the cron's probe, or the probe stopped. `status` is the alert. */
+/** An unpaid invoice is closed about a minute after it expires. Still open this much later: the sources cannot be read (M-04). */
+export const HELD_INVOICE_ALERT_MS = 30 * 60_000;
+/** Prices are watched for the currencies of the latest invoices only, so one nobody uses cannot raise an alert. */
+const PRICED_LATELY = 200;
+
+/** Whether invoices are held open past their expiry because the chain sources could not be read or did not agree. */
+async function invoicesHeld(env: Env, now: number): Promise<boolean> {
+  return (
+    (await env.DB.prepare(`SELECT 1 AS x FROM invoices WHERE status IN ('New', 'Underpaid') AND expires_at < ? AND watching = 1 AND address IS NOT NULL LIMIT 1`)
+      .bind(now - HELD_INVOICE_ALERT_MS)
+      .first()) !== null
+  );
+}
+
+/** Whether a currency that invoices were priced in lately has no usable rate now: new ones are refused. */
+async function ratesMissing(env: Env, now: number): Promise<boolean> {
+  const rows = await env.DB.prepare(`SELECT DISTINCT currency FROM (SELECT currency FROM invoices ORDER BY rowid DESC LIMIT ?) WHERE currency NOT IN ('BTC', 'SATS')`).bind(PRICED_LATELY).all<{ currency: string }>();
+  const usable = await Promise.all((rows.results ?? []).map(async (r) => parseStoredRate(await env.RATES.get(`rate:BTC_${r.currency}`), now).ok));
+  return usable.includes(false);
+}
+
+/**
+ * Whether payments or prices lack their outside sources: fewer than two chain sources pass the cron's probe, the probe
+ * stopped, invoices are held past expiry, or a currency in use has no fresh rate. `status` is the alert.
+ */
 export function sourcesHealth(env: Env, now: number = Date.now()): Promise<Answer<boolean>> {
-  return cachedRead('sources', now, async () => sourceAlert(parseProbe(await env.RATES.get(SOURCE_PROBE_KEY)), now));
+  return cachedRead('sources', now, async () => sourceAlert(parseProbe(await env.RATES.get(SOURCE_PROBE_KEY)), now) || (await invoicesHeld(env, now)) || (await ratesMissing(env, now)));
 }
 
 /**

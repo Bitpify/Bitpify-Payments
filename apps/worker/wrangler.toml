@@ -244,6 +244,9 @@ crons = ["*/5 * * * *"]
 # MEMPOOL_AUTH_HEADER / BLOCKSTREAM_AUTH_HEADER ("Header-Name: value") via wrangler secret put.
 MEMPOOL_URL = "https://mempool.space"
 BLOCKSTREAM_URL = "https://blockstream.info"
+# Spare chain sources, separated by commas, each on another operator (ADR 0002). One is asked only when a main source
+# cannot answer. Public servers limit requests, so set at least one before you take real payments.
+# CHAIN_SPARE_URLS = "https://esplora.example.org,https://mempool.example.net"
 # Kill switch (REV-36): "1" makes invoice creation and the address reveal answer 503; status
 # reads and webhook delivery keep working. A per-store switch is stores.disabled in D1.
 MAINTENANCE = "0"

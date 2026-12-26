@@ -449,6 +449,12 @@ MEMPOOL_URL = "https://esplora.internal.example.com"   # your instance; any host
 BLOCKSTREAM_URL = "https://blockstream.info"           # keep the other on a different operator
 ```
 
+Spares for when one of them limits requests or is down (ADR 0002), each on another operator:
+
+```toml
+CHAIN_SPARE_URLS = "https://esplora.example.org,https://mempool.example.net"
+```
+
 An instance that wants a key: `wrangler secret put MEMPOOL_AUTH_HEADER` with
 `X-Api-Key: <value>` (any `Header-Name: value`), same for `BLOCKSTREAM_AUTH_HEADER`;
 the header goes to that source only.

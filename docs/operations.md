@@ -89,8 +89,15 @@ failed one. Also `503` when D1 cannot be read (or migration 0015 is missing).
   because D1 failed on its last attempt (no row is written); events of a store with no enabled, subscribed webhook;
   deliveries that failed before migration 0015.
 
-**`/health/sources`** is `503` when one chain source failed 3 of its last 6 checks, or when no check was recorded for
-20 minutes. Every 5 minutes the cron asks each source for the tip and for one address (the latest invoice's, or a
+**`/health/sources`** is `503` when any of these is true:
+
+- fewer than two chain sources are left that did not fail 3 of their last 6 checks (without `CHAIN_SPARE_URLS`: when one
+  source did), or no check was recorded for 20 minutes;
+- an unpaid invoice is still open 30 minutes after it expired: the sources could not be read or did not agree for it,
+  even if the checks pass;
+- a currency of the latest 200 invoices has no rate younger than 10 minutes, so new invoices in it are refused.
+
+Every 5 minutes the cron asks each source for the tip and for one address (the latest invoice's, or a
 fixed unused one before the first invoice), with 15 seconds for the whole answer. A tip more than 3 blocks behind the
 other source's counts as a failure. After a source recovers, the route stays red until fewer than 3 of the last 6
 checks failed (up to 20 minutes).
@@ -99,6 +106,7 @@ checks failed (up to 20 minutes).
   payment in a newer block**.
   Stores also do not record payments while they wait for both. A store with `allow_single_source = 1` can still see
   them on the remaining source, but settles only what is in blocks both sources had already agreed on (ADR 0010).
+- With spares set, all of this happens only while fewer than two sources answer.
 - The log line `chain.source_failing` names the source and the error. No record for 20 minutes means the cron is not
   running, or the check itself fails on D1 or KV (`source probe failed`).
 - It is also `503` until the first cron tick of a new installation.
@@ -144,7 +152,7 @@ Search for these strings. Severity is a suggestion.
 | `header chain on hold`, `header chain hold cleared`, `header chain reorg` | same (warn) | ticket if a hold lasts over 5 min | Settlement is paused for every store while a hold lasts. |
 | `stored header chain was repaired` | same (error) | investigate | Expected once after a checkpoint refresh (`rebased`); anything else (`truncated`, `reset`) means damage or a reorg across the checkpoint. |
 | `header chain sync failed`, `header chain alarm failed` | `header-chain-object.ts`, `index.ts` (error) | warn; page if sustained | Alarm keeps re-arming; check the sources. |
-| `rate refresh failed`, `rate for XXX not refreshed: sources missing or disagree` | `index.ts`, `cron.ts` | warn | After 10 minutes without a refresh that currency fails closed (`422 rate-unavailable`). One currency only means the two sources differ by more than 2%. |
+| `rate refresh failed`, `rate for XXX not refreshed: sources missing or disagree` | `index.ts`, `cron.ts` | warn | After 10 minutes without a refresh that currency fails closed (`422 rate-unavailable`). The line shows what each source said, and `rate source failed` why one had no price. One currency only means no two sources agree within 2%. |
 | `reconciler: N watched invoices have no Durable Object state` | `cron.ts` (error) | page if N > 0 persists | Invoice rows watched in D1 whose DO state is missing: data loss or a restore mismatch. |
 | `reconcile failed` | `cron.ts` | warn | One invoice's DO threw; it moves to the back of the line. |
 | `invoice alarm failed`, `outbox drain failed; the alarm retries` | `invoice-object.ts` | warn; page if many | D1 or queue unavailable. The outbox retries with backoff up to 30 minutes; nothing is dropped. |
@@ -240,7 +248,7 @@ for u in https://mempool.space https://blockstream.info; do
 done
 ```
 
-- **A source is down or slow:** wait; the other cannot settle anything alone (the chain advances only over blocks both agree on, and the proof is self-verifying). If it is a long outage, point the variable at another independent Esplora (`MEMPOOL_URL` or `BLOCKSTREAM_URL`, for example your own instance) and deploy. Keep the two on **different operators**.
+- **A source is down or slow:** wait; the other cannot settle anything alone (the chain advances only over blocks both agree on, and the proof is self-verifying). With `CHAIN_SPARE_URLS` set a spare takes over by itself. If it is a long outage, point the variable at another independent Esplora (`MEMPOOL_URL` or `BLOCKSTREAM_URL`, for example your own instance) and deploy. Keep the two on **different operators**.
 - **A source is lagging (stale indexer):** the chain follows the agreed prefix or the shorter source's tip; no hold. Swap it only if settlement is visibly late.
 - **A source lies or disagrees:** identify it against a third explorer or your node, replace it as above. If both sources are compromised the worst case is a hold; they cannot forge a proof cheaply (ADR 0010).
 - **Do not** enable `allow_single_source` to get around an outage: the chain still needs both sources to advance (ADR 0010, Consequences), so it would only lower the confirmation safety for that store.

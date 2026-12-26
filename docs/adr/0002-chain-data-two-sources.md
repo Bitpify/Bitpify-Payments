@@ -1,7 +1,8 @@
 # ADR 0002: Chain data from two independent sources
 
 Status: accepted (amended: single-source mode is opt-in, default off; amended
-by code audit #1: outpoint set equality, strict validation, local proofs)
+by code audit #1: outpoint set equality, strict validation, local proofs;
+amended December 2026: spare sources)
 
 ## Context
 
@@ -37,6 +38,21 @@ Esplora (second check). Both expose `/api/address/:addr/txs`,
 - With single-source mode off, a 0-conf payment seen by one source is not
   surfaced as `Seen` either.
 - If both are unreachable, nothing changes.
+- **Spare sources** (`CHAIN_SPARE_URLS`, optional). Public servers limit
+  requests: the first real customer payment was held for about 48 minutes
+  after its third confirmation because one source answered `429`. When a
+  source cannot answer (no reply, 403, 408, 429 or a server error), its side
+  of the check asks a spare. The rule above does not change:
+  - Two different operators must still agree. Within one check a spare belongs
+    to one side only, also if it fails, so it never agrees with itself. A spare
+    on the host of another source is ignored.
+  - A spare never replaces an answer. "Not found", malformed data and a
+    disagreement stand, so nobody can go looking for a more convenient source.
+  - Each spare is trusted as much as a main source: two dishonest operators
+    among all configured ones could be the two that answer. They would still
+    have to pass the local proof and the anchored header chain (ADR 0010).
+  - A source that could not answer rests for a minute while a spare can be
+    asked, which also gives a rate limit time to end.
 - **Local proof before settlement** (CODE-12, CHAIN-01/03,
   `packages/core/src/chain/verify.ts`). For every confirmed entry:
   1. the raw transaction hashes (without witness) to the txid, and its output
@@ -72,8 +88,9 @@ The agreement rule is a pure function in `packages/core/src/chain/agreement.ts`.
   per-invoice check described in earlier versions of this ADR (static floor of
   difficulty 1e13, about 0.07 block rewards per forged header) is gone on
   mainnet. Merchants should still use more confirmations for large amounts.
-- With the default policy, an outage of either source stalls settlement until
-  it recovers.
+- With the default policy and no spare, an outage of either source stalls
+  settlement until it recovers. With spares it stalls only when fewer than two
+  sources answer.
 - Base URLs are configuration (`MEMPOOL_URL`, `BLOCKSTREAM_URL`), so a
   merchant's own Esplora or mempool instance can replace either one.
 - CHAIN-06: a payment that leaves both sources is dropped only when both

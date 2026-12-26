@@ -1,5 +1,5 @@
 // Cron jobs (audit CODE-03, CODE-13, DO-02, RATE-01).
-import { combineRates, parseCoinbaseRates, parseMempoolPrices, stripTrailingSlashes, type RateQuotes } from '@payments/core';
+import { combineRates, KRAKEN_CURRENCIES, parseCoinbaseRates, parseKrakenTicker, parseMempoolPrices, stripTrailingSlashes, type RateQuotes } from '@payments/core';
 import type { Env } from './env';
 import { logAlert } from './log';
 import { rateCurrencies } from './store-create';
@@ -57,34 +57,51 @@ export async function reconcileInvoices(env: Env, now: number): Promise<{ nudged
 }
 
 async function fetchQuotes(url: string, parse: (json: unknown) => RateQuotes, fetchImpl: typeof fetch): Promise<RateQuotes> {
-  try {
-    const res = await fetchImpl(url, { signal: AbortSignal.timeout(10_000) });
-    if (!res.ok) return {};
-    return parse(await res.json());
-  } catch {
-    return {};
+  const { host } = new URL(url);
+  let reason = '';
+  // Asked twice: one slow or refused answer must not cost a whole tick, when two of them age the rate out.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetchImpl(url, { signal: AbortSignal.timeout(10_000) });
+      if (res.ok) {
+        const quotes = parse(await res.json());
+        if (Object.keys(quotes).length > 0) return quotes;
+        reason = 'no usable price in the answer';
+      } else {
+        await res.body?.cancel();
+        reason = `HTTP ${res.status}`;
+      }
+    } catch (err) {
+      reason = (err as Error).message;
+    }
   }
+  console.warn('rate source failed', { source: host, reason });
+  return {};
 }
 
 /**
  * Refresh BTC rates into KV as `{ rate, sources, fetchedAt }` (CODE-13). A
- * currency is updated only when both sources agree within 2%; otherwise the
- * old value ages out and pricing in that currency fails closed after 10 min.
+ * currency is updated only when at least two of the three sources agree within
+ * 2% (`combineRates`); otherwise the old value ages out and pricing in that
+ * currency fails closed after 10 min.
  */
 export async function refreshRates(env: Env, now: number, fetchImpl: typeof fetch = fetch): Promise<string[]> {
   const currencies = rateCurrencies(env);
   const ratesUrl = env.RATES_URL?.trim() || env.MEMPOOL_URL;
   const coinbase = stripTrailingSlashes(env.COINBASE_URL ?? 'https://api.coinbase.com');
-  const [mempool, cb] = await Promise.all([
+  const krakenUrl = env.KRAKEN_URL?.trim() || 'https://api.kraken.com';
+  const pairs = krakenUrl.toLowerCase() === 'off' ? [] : currencies.filter((c) => KRAKEN_CURRENCIES.includes(c)).map((c) => `XBT${c}`);
+  const [mempool, cb, kraken] = await Promise.all([
     fetchQuotes(`${stripTrailingSlashes(ratesUrl)}/api/v1/prices`, parseMempoolPrices, fetchImpl),
     fetchQuotes(`${coinbase}/v2/exchange-rates?currency=BTC`, parseCoinbaseRates, fetchImpl),
+    pairs.length > 0 ? fetchQuotes(`${stripTrailingSlashes(krakenUrl)}/0/public/Ticker?pair=${pairs.join(',')}`, parseKrakenTicker, fetchImpl) : Promise.resolve<RateQuotes>({}),
   ]);
   const mempoolSource = new URL(ratesUrl).host;
   const updated: string[] = [];
   for (const cur of currencies) {
-    const combined = combineRates([{ source: mempoolSource, rate: mempool[cur] }, { source: 'coinbase', rate: cb[cur] }], now);
+    const combined = combineRates([{ source: mempoolSource, rate: mempool[cur] }, { source: 'coinbase', rate: cb[cur] }, { source: 'kraken', rate: kraken[cur] }], now);
     if (!combined) {
-      console.error(`rate for ${cur} not refreshed: sources missing or disagree`);
+      console.error(`rate for ${cur} not refreshed: sources missing or disagree`, { [mempoolSource]: mempool[cur] ?? null, coinbase: cb[cur] ?? null, kraken: kraken[cur] ?? null });
       continue;
     }
     await env.RATES.put(`rate:BTC_${cur}`, JSON.stringify(combined));
